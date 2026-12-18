@@ -1,0 +1,37 @@
+<resources>
+    <!-- Englisch ist die Standardsprache (Fallback). Deutsche Texte: values-de/strings.xml -->
+    <string name="app_name">MyDart Training</string>
+
+    <string name="nav_start">Home</string>
+    <string name="nav_training">Training</string>
+    <string name="nav_match">Match</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="badge_not_implemented">Not built yet · planned for %1$s</string>
+
+    <string name="home_start_title">Start your training</string>
+    <string name="home_start_text">No session yet. Your records, goals and plans will show up here once you have trained.</string>
+    <string name="home_start_button">Go to Training</string>
+    <string name="home_records_title">Personal records</string>
+    <string name="home_records_text">Empty for now. Records appear after your first completed session.</string>
+    <string name="home_goals_title">Daily and weekly goals</string>
+    <string name="home_goals_text">No goals set. You will be able to create goals here.</string>
+    <string name="home_plan_title">Current plan</string>
+    <string name="home_plan_text">No plan active. Weekly plans will be shown here.</string>
+    <string name="home_favorites_title">Favorites</string>
+    <string name="home_favorites_text">No favorites yet. Favorite exercises can be started directly from here.</string>
+
+    <string name="placeholder_training">Here you will find all training exercises, grouped by category, with plans and your own variants.</string>
+    <string name="placeholder_match">Here you will play 301 and 501 on this device, alone, against a bot or with friends.</string>
+    <string name="placeholder_statistics">Here you will see reports, trends and recommendations based on your throws.</string>
+
+    <string name="profile_language_title">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_english">English</string>
+    <string name="profile_data_title">Profile and settings</string>
+    <string name="profile_data_text">Nickname, throwing hand and further settings are not available yet.</string>
+    <string name="profile_about_title">About this app</string>
+    <string name="profile_about_version">Version %1$s</string>
+</resources>
