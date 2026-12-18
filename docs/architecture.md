@@ -32,6 +32,18 @@ Noch nicht vorhanden: Datenbank, ViewModels, Domänenlogik. Sie kommen ab 0.2.0 
 | Backup | `allowBackup=false`, Cloud-Kopie ausgeschlossen | Spezifikation: keine automatischen System-Cloudkopien. Eigene Sicherungsdatei kommt in 0.10.0. |
 | Ausrichtung | Hochformat gesperrt | Android kann das auf großen Bildschirmen ignorieren. Die Oberfläche begrenzt deshalb die Inhaltsbreite und bleibt bei Größenänderung bedienbar. |
 
+## CI und Release
+Workflows liegen in `.github/workflows/`. Einrichtung des Schlüssels: `docs/release-anleitung.md`.
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| `ci.yml` | Bei jedem Push und PR: `testDebugUnitTest assembleDebug lintDebug` | Entspricht den lokalen Prüfbefehlen. Grüner Build ist Voraussetzung für einen fertigen PR. |
+| `release.yml` | Nur bei Tag `vX.Y.Z`: Tests, signierte Release-APK, GitHub Release | Ein Release entsteht nur durch bewusstes Setzen eines Tags (keine Veröffentlichung ohne Freigabe). |
+| Tag-Prüfung | Release bricht ab, wenn Tag und `versionName` nicht übereinstimmen | Verhindert eine APK, die sich anders nennt als ihr Release. |
+| Signierung | `signingConfigs` in `app/build.gradle.kts`, Werte nur aus Umgebungsvariablen | Ohne Variablen (lokal, normale CI) entsteht eine unsignierte APK ohne Fehler. Keystore und Passwörter sind nie im Repo. |
+| Secrets | `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` | GitHub Secrets sind die einzige Stelle für Schlüsselmaterial. |
+| Java 25 in CI | `gradle/gradle-daemon-jvm.properties` verlangt Java 25 | Gleiche Version wie lokal, sonst würde Gradle in CI selbst eines nachladen. |
+
 ## Bewusst weggelassen
 - Beispieldaten: Die Startseite zeigt nur Leerzustände, keine erfundenen Statistiken.
 - UI-Tests für einzelne Komponenten: Nach `CLAUDE.md` nur Logik-Tests. Der Smoke-Test (App startet) folgt, wenn es Sinn macht.

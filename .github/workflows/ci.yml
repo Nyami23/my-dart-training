@@ -1,0 +1,38 @@
+# Baut die App und führt Unit-Tests und Lint aus.
+# Der grüne Haken ist laut CLAUDE.md Voraussetzung, bevor ein PR fertig ist.
+name: CI
+
+on:
+  push: # jeder Branch
+  pull_request:
+
+# Ein neuer Push bricht den noch laufenden Build desselben Branches ab.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Java 25 verlangt gradle/gradle-daemon-jvm.properties (toolchainVersion).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit-Tests, Debug-APK und Lint
+        run: ./gradlew testDebugUnitTest assembleDebug lintDebug
+
+      - name: Testbericht bei Fehlern sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: berichte
+          path: |
+            app/build/reports
+            app/build/test-results
