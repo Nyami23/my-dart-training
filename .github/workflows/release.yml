@@ -1,0 +1,63 @@
+# Baut bei einem Tag "vX.Y.Z" eine signierte APK und hängt sie an ein GitHub Release.
+# Es entsteht nur ein Release, wenn jemand bewusst einen Tag setzt (Freigabe).
+# Schlüssel und Passwörter liegen ausschließlich als GitHub Secrets, siehe docs/architecture.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write # nötig, um das Release anzulegen
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Java 25 verlangt gradle/gradle-daemon-jvm.properties (toolchainVersion).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Verhindert Releases, bei denen Tag und App-Version auseinanderlaufen.
+      - name: Tag mit versionName vergleichen
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if [ "$tag" != "$name" ]; then
+            echo "Tag $GITHUB_REF_NAME passt nicht zu versionName $name in app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Unit-Tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Keystore aus Secret wiederherstellen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Signierte Release-APK bauen
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: APK umbenennen
+        run: cp app/build/outputs/apk/release/app-release.apk "MyDartTraining-${GITHUB_REF_NAME}.apk"
+
+      - name: GitHub Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "MyDartTraining-${GITHUB_REF_NAME}.apk" \
+            --title "MyDart Training $GITHUB_REF_NAME" \
+            --generate-notes
