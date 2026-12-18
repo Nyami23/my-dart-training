@@ -27,7 +27,11 @@ Den Inhalt für `RELEASE_KEYSTORE_BASE64` in die Zwischenablage kopieren und im 
 
 ## Pro Version: Release auslösen
 1. In `app/build.gradle.kts` `versionName` anpassen und `versionCode` um 1 erhöhen. Das ist Teil des PRs der Version.
-2. Nach dem Merge Tag setzen und pushen (Beispiel Version 0.1.0):
+2. Nach dem Merge das Skript ausführen. Es prüft, dass `main` aktuell und sauber ist, liest die Version aus der Gradle-Datei, fragt einmal nach und setzt dann den Tag:
+```powershell
+.\scripts\release.ps1
+```
+   Von Hand geht dasselbe so (Beispiel Version 0.1.0):
 ```powershell
 git checkout main
 git pull
