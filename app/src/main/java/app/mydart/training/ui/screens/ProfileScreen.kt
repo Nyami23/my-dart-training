@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +21,8 @@ import app.mydart.training.LanguageManager
 import app.mydart.training.R
 import app.mydart.training.ui.AppCard
 import app.mydart.training.ui.NotImplementedBadge
+import app.mydart.training.ui.theme.Accent
+import app.mydart.training.ui.theme.Background
 import app.mydart.training.ui.theme.TextSecondary
 
 /**
@@ -49,6 +52,10 @@ fun ProfileScreen() {
                         selected = language == currentLanguage,
                         onClick = { LanguageManager.set(context, language) },
                         label = { Text(stringResource(language.label())) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Accent,
+                            selectedLabelColor = Background,
+                        ),
                     )
                 }
             }
