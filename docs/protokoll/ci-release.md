@@ -14,12 +14,14 @@ Branch `feature/ci-release`. Keine neue App-Version, die App selbst bleibt bei 0
 |---|---|
 | `./gradlew assembleRelease` mit Wegwerf-Keystore (Variablen gesetzt) | BUILD SUCCESSFUL, `apksigner verify` bestätigt Signatur |
 
+| `ci.yml` auf GitHub, erster Lauf | Fehler: `gradlew` war nicht ausführbar (Windows-Datei). Behoben mit `git update-index --chmod=+x gradlew`. |
+| `ci.yml` auf GitHub, zweiter Lauf | Grün. Java 25 (Temurin) ist bei `setup-java` verfügbar. Hinweis auf veraltete Action-Versionen (v4), noch ohne Folgen. |
+
 Der Wegwerf-Keystore lag nur im temporären Ordner und wurde gelöscht. Er hat nichts mit dem späteren Release-Schlüssel zu tun.
 
 ## Nicht geprüft
 - Release-Build ohne Signaturvariablen (soll unsigniert durchlaufen).
-- Die Workflows selbst liefen noch nicht auf GitHub. Der erste Lauf von `ci.yml` entsteht beim Push dieses Branches.
-- `release.yml` ist erst mit echten Secrets und einem Tag prüfbar. Dabei ist auch offen, ob Java 25 (Temurin) bei `setup-java` verfügbar ist.
+- `release.yml` ist erst mit echten Secrets und einem Tag prüfbar.
 
 ## Offene Punkte
 - Schlüssel erzeugen und vier Secrets anlegen (siehe `release-anleitung.md`), durch die Eigentümerin.
