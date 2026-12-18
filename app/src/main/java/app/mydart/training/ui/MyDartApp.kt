@@ -1,0 +1,109 @@
+package app.mydart.training.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.mydart.training.AppSection
+import app.mydart.training.R
+import app.mydart.training.ui.screens.HomeScreen
+import app.mydart.training.ui.screens.PlaceholderScreen
+import app.mydart.training.ui.screens.ProfileScreen
+import app.mydart.training.ui.theme.Accent
+import app.mydart.training.ui.theme.CardSurface
+import app.mydart.training.ui.theme.InputSurface
+import app.mydart.training.ui.theme.TextSecondary
+
+/** Breite, ab der Inhalte auf Tablets mittig begrenzt werden, damit Text lesbar bleibt. */
+private val MaxContentWidth = 720.dp
+
+/** Wurzel der App: untere Navigation mit fünf Bereichen und der jeweils gewählte Inhalt. */
+@Composable
+fun MyDartApp() {
+    // rememberSaveable: Bereich bleibt bei Drehen, Größenänderung und Sprachwechsel erhalten.
+    var selected by rememberSaveable { mutableStateOf(AppSection.Start) }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar(containerColor = CardSurface) {
+                AppSection.entries.forEach { section ->
+                    NavigationBarItem(
+                        selected = section == selected,
+                        onClick = { selected = section },
+                        icon = { Icon(section.icon(), contentDescription = null) },
+                        // Text immer sichtbar: Bedeutung nicht nur über das Symbol (docs/UI_UX.md).
+                        label = { Text(stringResource(section.titleRes)) },
+                        alwaysShowLabel = true,
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Accent,
+                            selectedTextColor = Accent,
+                            indicatorColor = InputSurface,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(modifier = Modifier.widthIn(max = MaxContentWidth)) {
+                when (selected) {
+                    AppSection.Start -> HomeScreen(onOpenTraining = { selected = AppSection.Training })
+                    AppSection.Training -> PlaceholderScreen(
+                        title = R.string.nav_training,
+                        description = R.string.placeholder_training,
+                        plannedVersion = "0.4.0",
+                    )
+                    AppSection.Match -> PlaceholderScreen(
+                        title = R.string.nav_match,
+                        description = R.string.placeholder_match,
+                        plannedVersion = "0.9.0",
+                    )
+                    AppSection.Statistics -> PlaceholderScreen(
+                        title = R.string.nav_statistics,
+                        description = R.string.placeholder_statistics,
+                        plannedVersion = "0.7.0",
+                    )
+                    AppSection.Profile -> ProfileScreen()
+                }
+            }
+        }
+    }
+}
+
+// Vorläufige Symbole aus dem Standardsatz von Material. Eigene Symbole folgen mit dem Logo.
+private fun AppSection.icon(): ImageVector = when (this) {
+    AppSection.Start -> Icons.Filled.Home
+    AppSection.Training -> Icons.Filled.PlayArrow
+    AppSection.Match -> Icons.Filled.Star
+    AppSection.Statistics -> Icons.AutoMirrored.Filled.List
+    AppSection.Profile -> Icons.Filled.Person
+}

@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">MyDart Training</string>
+
+    <string name="nav_start">Start</string>
+    <string name="nav_training">Training</string>
+    <string name="nav_match">Match</string>
+    <string name="nav_statistics">Statistik</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="badge_not_implemented">Noch nicht umgesetzt · geplant für %1$s</string>
+
+    <string name="home_start_title">Training starten</string>
+    <string name="home_start_text">Noch keine Einheit absolviert. Rekorde, Ziele und Pläne erscheinen hier, sobald du trainiert hast.</string>
+    <string name="home_start_button">Zum Training</string>
+    <string name="home_records_title">Persönliche Rekorde</string>
+    <string name="home_records_text">Noch leer. Rekorde erscheinen nach deiner ersten abgeschlossenen Einheit.</string>
+    <string name="home_goals_title">Tages- und Wochenziele</string>
+    <string name="home_goals_text">Keine Ziele gesetzt. Hier wirst du Ziele anlegen können.</string>
+    <string name="home_plan_title">Aktueller Plan</string>
+    <string name="home_plan_text">Kein Plan aktiv. Hier siehst du später deinen Wochenplan.</string>
+    <string name="home_favorites_title">Favoriten</string>
+    <string name="home_favorites_text">Noch keine Favoriten. Favorisierte Übungen kannst du später direkt von hier starten.</string>
+
+    <string name="placeholder_training">Hier findest du später alle Trainingsübungen nach Kategorien sortiert, dazu Pläne und eigene Varianten.</string>
+    <string name="placeholder_match">Hier spielst du später 301 und 501 an diesem Gerät, allein, gegen einen Bot oder mit Freunden.</string>
+    <string name="placeholder_statistics">Hier siehst du später Berichte, Trends und Empfehlungen auf Basis deiner Würfe.</string>
+
+    <string name="profile_language_title">Sprache</string>
+    <string name="language_system">System</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_english">English</string>
+    <string name="profile_data_title">Profil und Einstellungen</string>
+    <string name="profile_data_text">Spitzname, Wurfhand und weitere Einstellungen gibt es noch nicht.</string>
+    <string name="profile_about_title">Über diese App</string>
+    <string name="profile_about_version">Version %1$s</string>
+</resources>
