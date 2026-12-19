@@ -20,8 +20,8 @@ android {
         applicationId = "app.mydart.training"
         minSdk = 34
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,9 +44,15 @@ android {
     buildTypes {
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            // Code-Optimierung (R8) ist bewusst aus. Mit eingeschaltetem Paketbereich
+            // "kotlin.**" hat R8 eine Kotlin-Klasse aus ihrem Paket herausgezogen, während
+            // die Elternklasse dort blieb. Die App stürzte dann nur im Release beim Start ab
+            // (IllegalAccessError in androidx.startup.InitializationProvider, Version 0.3.0).
+            // Die App ist privat und rund 2,5 MB groß, Verkleinern und Verschleiern bringen
+            // hier nichts, kosten aber Fehler, die nur auf echten Geräten auftreten.
+            // Begründung: docs/architecture.md, Abschnitt "Release-Build".
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }

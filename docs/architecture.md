@@ -85,6 +85,17 @@ Workflows liegen in `.github/workflows/`. Einrichtung des Schlüssels: `docs/rel
 | Signierung | `signingConfigs` in `app/build.gradle.kts`, Werte nur aus Umgebungsvariablen | Ohne Variablen (lokal, normale CI) entsteht eine unsignierte APK ohne Fehler. Keystore und Passwörter sind nie im Repo. |
 | Secrets | `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` | GitHub Secrets sind die einzige Stelle für Schlüsselmaterial. |
 | Java 25 in CI | `gradle/gradle-daemon-jvm.properties` verlangt Java 25 | Gleiche Version wie lokal, sonst würde Gradle in CI selbst eines nachladen. |
+| Code-Optimierung (R8) | **Aus** für den Release-Build | Siehe unten. |
+
+### Release-Build ohne Code-Optimierung (seit 0.3.1)
+Der Release-Build hatte die Optimierung mit `packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")` eingeschaltet. R8 verschiebt und benennt dabei Klassen innerhalb dieser Pakete um. In Version 0.3.0 hat es eine Kotlin-Klasse aus ihrem Paket herausgezogen, während deren Elternklasse dort blieb. Die Folge war ein `IllegalAccessError` in `androidx.startup.InitializationProvider`, also ein Absturz direkt beim Start, **nur im Release und bevor eigener Code lief**.
+
+Entscheidung: Optimierung aus. Begründung:
+- Die App ist privat und rund 2,5 MB groß. Verkleinern bringt hier nichts.
+- Verschleiern schützt nichts, was nicht ohnehin im Repository steht.
+- Ein eingeschalteter R8 erzeugt Fehler, die weder in Unit-Tests noch im Debug-Build auftreten. Debug und Release verhalten sich jetzt gleich, und was im Emulator geprüft wurde, ist das, was installiert wird.
+
+Falls die APK später doch zu groß wird, gehört zu einer Wiedereinschaltung zwingend ein Start der Release-APK auf einem Gerät.
 
 ## Bewusst weggelassen
 - Beispieldaten: Die Startseite zeigt nur Leerzustände, keine erfundenen Statistiken.
