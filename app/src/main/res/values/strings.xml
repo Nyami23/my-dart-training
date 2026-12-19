@@ -61,4 +61,41 @@
     <string name="home_greeting">Hello, %1$s</string>
     <string name="profile_about_title">About this app</string>
     <string name="profile_about_version">Version %1$s</string>
+
+    <!-- Training: Testaufnahme (0.3.0) -->
+    <string name="training_test_title">Test visit</string>
+    <string name="training_test_text">Try out dart entry: enter a visit, replace single darts and undo. Nothing is saved yet.</string>
+    <string name="training_test_open">Open test visit</string>
+    <string name="test_title">Test visit</string>
+    <string name="test_back">Back</string>
+    <string name="test_rest">Remaining</string>
+    <string name="test_rule_double_out">Double out</string>
+    <string name="test_rule_single_out">Single out</string>
+    <string name="test_restart">Restart</string>
+    <string name="test_mode_darts">Single darts</string>
+    <string name="test_mode_total">Total score</string>
+    <string name="test_double">Double</string>
+    <string name="test_triple">Triple</string>
+    <string name="test_miss">Miss</string>
+    <string name="test_bust">Bust</string>
+    <string name="test_undo">Undo</string>
+    <string name="test_delete">Del</string>
+    <string name="test_confirm">OK</string>
+    <string name="test_book_now">Book now</string>
+    <string name="test_draft_sum">Visit: %1$d</string>
+    <string name="test_replace_hint">Tap a key to replace this dart.</string>
+    <string name="test_booking_hint">Booked automatically in a moment. Tap a dart to replace it.</string>
+    <string name="test_outcome_bust">Bust, remaining stays %1$d</string>
+    <string name="test_outcome_checkout">Checkout!</string>
+    <string name="test_history_title">Last visits</string>
+    <string name="test_history_empty">No visits yet.</string>
+    <string name="test_history_total">Total</string>
+    <string name="test_history_normal">%1$d points, remaining %2$d</string>
+    <string name="test_history_bust">Bust, remaining %1$d</string>
+    <string name="test_history_checkout">%1$d points, checkout</string>
+    <string name="test_error_not_reachable">This total can\'t be thrown with three darts.</string>
+    <string name="test_error_exceeds_rest">That is more than the remaining score. Use the Bust key.</string>
+    <string name="test_error_leaves_one">That would leave 1, which can\'t be finished with double out. Use the Bust key.</string>
+    <string name="test_error_cannot_finish">This remaining score can\'t be checked out with three darts, so the total can\'t be the checkout.</string>
+    <string name="test_error_bust_not_possible">No bust is possible with the darts left.</string>
 </resources>

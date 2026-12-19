@@ -1,8 +1,8 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.2.0. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.3.0. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
-## Aufbau (0.2.0)
+## Aufbau (0.3.0)
 ```
 app/src/main/java/app/mydart/training/
   MainActivity.kt        Einstieg, setzt Theme und Wurzel-Composable
@@ -10,15 +10,17 @@ app/src/main/java/app/mydart/training/
   LanguageManager.kt     Sprachwahl System / Deutsch / English
   MyDartApplication.kt   Hält die Datenbank, reicht das Repository an die ViewModels
   data/                  Daten: Profile (Tabelle), ProfileDao, AppDatabase, ProfileRepository
-  logic/                 Reine Regeln ohne Android: NicknameRules, PreferredDoubles
+  logic/                 Reine Regeln ohne Android: NicknameRules, PreferredDoubles,
+                         DartField (Felder und Scheibe), ScoreRules (erreichbare Summen, Checkouts), X01Rules (Aufnahme auswerten)
   ui/
     MyDartApp.kt         Zeigt je nach Profilzustand Ersteinrichtung oder Scaffold mit Navigation
     ProfileViewModel.kt  Ersteinrichtung, Profil und Einstellungen, speichert jede Änderung sofort
+    TestVisitViewModel.kt  Eingabe einer Aufnahme: Darts, Gesamtscore, Ersetzen, Automatisch-Buchen, Zurücknehmen
     Components.kt        Karte, Kennzeichen, Auswahl-Chip, Schalterzeile
-    screens/             Ersteinrichtung, Startseite, Platzhalter, Profil
+    screens/             Ersteinrichtung, Startseite, Platzhalter, Profil, Training, Testaufnahme
     theme/               Farben, Theme, Schrift
 ```
-Noch nicht vorhanden: Spiellogik (Eingabe, Regeln, Statistik). Sie kommt ab 0.3.0 (siehe `ROADMAP.md`).
+Noch nicht vorhanden: Spielabläufe, Übungen und Statistik. Sie kommen ab 0.4.0 (siehe `ROADMAP.md`).
 
 ## Profil und Datenbank (0.2.0)
 | Thema | Entscheidung | Begründung |
@@ -37,6 +39,24 @@ Noch nicht vorhanden: Spiellogik (Eingabe, Regeln, Statistik). Sie kommt ab 0.3.
 | Zugriff | `MyDartApplication` hält die Datenbank, ViewModel-Fabrik holt das Repository | Zwei Zeilen von Hand genügen, keine Injektions-Bibliothek. |
 
 Tests: Logik (`NicknameRules`, `PreferredDoubles`) und `ProfileViewModel` mit einem Speicher im Arbeitsspeicher. Testnamen sind englische Sätze, die das erwartete Verhalten beschreiben.
+
+## Eingabe und Spielgrundlagen (0.3.0)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Felder | `DartField` = Segment und Ring (S/D/T, 25, 50, Miss), das Bullseye zählt als Doppel | `REQUIREMENTS.md` (Bullseye gilt als Doppel). Keine Pixel, keine interaktive Scheibe (`UI_UX.md`). |
+| Summen prüfen | Über alle 63 Würfe berechnet, nicht über Intervalle | `TECHNICAL_SPECIFICATION.md` verbietet Intervallprüfungen. Ergebnis deckt T01 bis T03 ab (z. B. 179 nie, 159 kein Checkout). |
+| Checkout | `canFinish(rest, darts, Regel)`, Regeln `DoubleOut` und `SingleOut` | Matches nutzen immer Double Out, einzelne Übungen Single Out (z. B. A6, `TRAINING_GAMES.md`). |
+| Bust | Überworfen, bei Double Out Rest 1 oder Rest 0 ohne Doppel. Rest bleibt wie vor der Aufnahme, Punkte zählen 0 | `STATISTICS.md`: Bustpunkte sind kein Score. |
+| Bust-Taste | Nur aktiv, wenn mit den freien Darts ein Bust möglich ist (`canBust`) | **Vorschlag.** Verhindert Unsinn wie "Bust" bei Rest 501. Bei Einzeldarts erkennt die App einen Bust auch selbst. |
+| Gesamtscore | Unmögliche Summen werden mit konkretem Grund abgelehnt, die Eingabe bleibt stehen | `UI_UX.md`. Zu hohe Summen und Rest 1 laufen über die Bust-Taste, nicht automatisch. |
+| Buchen | Nach dem letzten Dart (oder Bust/Checkout) nach 3 Sekunden automatisch. "Jetzt buchen" überspringt die Wartezeit | `UI_UX.md` schlägt drei Sekunden vor. Der Wert ist ein Konstruktorparameter, damit Tests ihn verkürzen. |
+| Korrigieren | Dart antippen, nächste Taste ersetzt ihn, die Wartezeit läuft neu. Endet die Aufnahme dadurch früher, entfallen spätere Darts | Spätere Darts würden sonst nach einem Bust oder Checkout stehen bleiben. |
+| Zurücknehmen | Eine Taste: zuerst die laufende Aufnahme verwerfen, danach jeweils die letzte gebuchte | Der Rest wird aus den gebuchten Aufnahmen berechnet, daher stellt Zurücknehmen den Ausgangsstand zwangsläufig wieder her (T14). |
+| Speicherung | **Keine** Datenbank in 0.3.0, alles im Arbeitsspeicher des ViewModels | Das Datenmodell für Aufnahmen entsteht mit den ersten echten Übungen (0.4.0). So gibt es noch keine Migration. Wiederaufnahme nach Neustart (T16) folgt mit der Speicherung. |
+| Tastenlayout | Spalte mit Double, Triple, 25, 50, Miss liegt auf der Seite des Profil-Werts "Tastenlayout" | Daumen erreicht die Sondertasten. Zahlenreihenfolge bleibt gleich, damit Muskelgedächtnis erhalten bleibt. |
+| Einstieg | Karte "Testaufnahme" im Bereich Training | Es gibt noch kein Spiel. Der Bildschirm ist als Test gekennzeichnet und verschwindet, sobald A2 spielbar ist. |
+
+Tests: `DartFieldTest`, `ScoreRulesTest`, `X01RulesTest` (reine Logik, T01 bis T04) und `TestVisitViewModelTest` (T14, Buchen, Ersetzen, Zurücknehmen, Gesamtscore) mit künstlicher Zeit.
 
 ## Entscheidungen
 

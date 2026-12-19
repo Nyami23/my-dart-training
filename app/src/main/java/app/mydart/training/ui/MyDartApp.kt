@@ -38,6 +38,8 @@ import app.mydart.training.R
 import app.mydart.training.ui.screens.HomeScreen
 import app.mydart.training.ui.screens.PlaceholderScreen
 import app.mydart.training.ui.screens.ProfileScreen
+import app.mydart.training.ui.screens.TestVisitScreen
+import app.mydart.training.ui.screens.TrainingScreen
 import app.mydart.training.ui.theme.Accent
 import app.mydart.training.ui.theme.CardSurface
 import app.mydart.training.ui.theme.InputSurface
@@ -82,6 +84,7 @@ private fun AppContent(state: ProfileUiState, viewModel: ProfileViewModel) {
 private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
     // rememberSaveable: Bereich bleibt bei Drehen, Größenänderung und Sprachwechsel erhalten.
     var selected by rememberSaveable { mutableStateOf(AppSection.Start) }
+    var showTestVisit by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         bottomBar = {
@@ -89,7 +92,11 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
                 AppSection.entries.forEach { section ->
                     NavigationBarItem(
                         selected = section == selected,
-                        onClick = { selected = section },
+                        onClick = {
+                            selected = section
+                            // Ein Wechsel in einen anderen Bereich schließt die Testaufnahme.
+                            showTestVisit = false
+                        },
                         icon = { Icon(section.icon(), contentDescription = null) },
                         // Text immer sichtbar: Bedeutung nicht nur über das Symbol (docs/UI_UX.md).
                         label = { Text(stringResource(section.titleRes)) },
@@ -115,11 +122,12 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
             Box(modifier = Modifier.widthIn(max = MaxContentWidth)) {
                 when (selected) {
                     AppSection.Start -> HomeScreen(profile.nickname, onOpenTraining = { selected = AppSection.Training })
-                    AppSection.Training -> PlaceholderScreen(
-                        title = R.string.nav_training,
-                        description = R.string.placeholder_training,
-                        plannedVersion = "0.4.0",
-                    )
+                    AppSection.Training ->
+                        if (showTestVisit) {
+                            TestVisitScreen(layoutHand = profile.layoutHand, onBack = { showTestVisit = false })
+                        } else {
+                            TrainingScreen(onOpenTestVisit = { showTestVisit = true })
+                        }
                     AppSection.Match -> PlaceholderScreen(
                         title = R.string.nav_match,
                         description = R.string.placeholder_match,
