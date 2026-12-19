@@ -1,0 +1,106 @@
+package app.mydart.training.logic.game
+
+import kotlin.random.Random
+
+/** Fähigkeitsgruppe einer Übung, entspricht den Abschnitten A bis E in docs/TRAINING_GAMES.md. */
+enum class SkillGroup { Scoring, Singles, Doubles, Triples, Bull }
+
+/**
+ * Erzeugt einen Spiellauf, ohne den Zustandstyp der Übung nach außen zu tragen.
+ * So kann der Katalog Übungen mit ganz verschiedenen Zuständen in einer Liste führen.
+ */
+class GameFactory<S : Any>(private val create: () -> TrainingGame<S>) {
+    fun start(settings: GameSettings, random: Random): GameRunner<*> =
+        GameRunner.start(create(), settings, random)
+
+    fun resume(settings: GameSettings, random: Random, inputs: List<VisitInput>): GameRunner<*> =
+        GameRunner.resume(create(), settings, random, inputs)
+
+    val inputKind: InputKind get() = create().inputKind
+}
+
+/**
+ * Ein Eintrag im Übungskatalog.
+ *
+ * Der Name bleibt unübersetzt: "100 Darts at 20" oder "Bob's 27" sind im Dart feststehende
+ * Bezeichnungen und stehen so in docs/TRAINING_GAMES.md. Übersetzt werden nur die Gruppen und
+ * die Erklärungen in der Oberfläche.
+ */
+data class GameEntry(
+    val id: String,
+    val name: String,
+    val skill: SkillGroup,
+    val defaultSettings: GameSettings = GameSettings(),
+    /** Null, solange die Übung noch kein Regelmodul hat. */
+    val factory: GameFactory<*>? = null,
+) {
+    val playable: Boolean get() = factory != null
+}
+
+/**
+ * Alle Übungen der Kategorien A bis E (36 IDs, docs/TRAINING_GAMES.md).
+ *
+ * Der Katalog liegt im Code und nicht in der Datenbank: Die IDs sind verbindlich und ändern sich
+ * nicht durch Nutzereingaben. Was eine gespielte Einheit tatsächlich verwendet hat, steht als
+ * Regelkopie in [app.mydart.training.data.TrainingSession.settings].
+ */
+object GameCatalog {
+
+    val entries: List<GameEntry> = listOf(
+        targetPractice("A2", "100 Darts at 20", 20),
+        targetPractice("A3", "100 Darts at 19", 19),
+        targetPractice("A4", "100 Darts at 18", 18),
+        GameEntry("A5", "Highscore", SkillGroup.Scoring, GameSettings(plannedVisits = 33)),
+        GameEntry("A6", "3001 Scoring", SkillGroup.Scoring, GameSettings(startRest = 3001, finishRule = "DoubleOut")),
+        GameEntry("A10", "Scoring Switch", SkillGroup.Scoring),
+        GameEntry("A11", "First 9", SkillGroup.Scoring, GameSettings(startRest = 501, plannedVisits = 30)),
+        GameEntry("A12", "Konstanz", SkillGroup.Scoring, GameSettings(plannedVisits = 30)),
+
+        GameEntry("B1", "Around the Clock", SkillGroup.Singles),
+        GameEntry("B3", "Big Singles", SkillGroup.Singles),
+        GameEntry("B5", "Single Challenge", SkillGroup.Singles, GameSettings(plannedDarts = 99)),
+        GameEntry("B6", "Switch Training", SkillGroup.Singles),
+        GameEntry("B7", "Grouping", SkillGroup.Singles, GameSettings(plannedVisits = 33)),
+        GameEntry("B8", "Schwächste Singles", SkillGroup.Singles),
+        GameEntry("B9", "Number Master", SkillGroup.Singles),
+        GameEntry("B10", "Perfect Round", SkillGroup.Singles, GameSettings(timeLimitSeconds = 900)),
+
+        GameEntry("C1", "Bob's 27", SkillGroup.Doubles),
+        GameEntry("C2", "Around the Clock Doubles", SkillGroup.Doubles),
+        GameEntry("C4", "100 Darts at Double", SkillGroup.Doubles, GameSettings(target = 20, plannedDarts = 100)),
+        GameEntry("C5", "Lieblingsdoppel", SkillGroup.Doubles),
+        GameEntry("C6", "Schwächste Doppel", SkillGroup.Doubles),
+        GameEntry("C7", "Doubles Lock", SkillGroup.Doubles),
+        GameEntry("C9", "Doppelketten", SkillGroup.Doubles, GameSettings(plannedVisits = 15)),
+        GameEntry("C10", "3 Darts Doubles", SkillGroup.Doubles),
+        GameEntry("C11", "Double Pressure", SkillGroup.Doubles, GameSettings(plannedDarts = 99)),
+
+        GameEntry("D1", "Around the Clock Triples", SkillGroup.Triples),
+        GameEntry("D3", "100 Darts at Triple", SkillGroup.Triples, GameSettings(target = 20, plannedDarts = 100)),
+        GameEntry("D4", "Power Scoring", SkillGroup.Triples, GameSettings(plannedDarts = 108)),
+        GameEntry("D5", "Triple Switch", SkillGroup.Triples),
+        GameEntry("D6", "Schwächste Triple", SkillGroup.Triples),
+        GameEntry("D7", "Triple Lock", SkillGroup.Triples),
+        GameEntry("D8", "Triple Challenge", SkillGroup.Triples, GameSettings(plannedDarts = 99)),
+
+        GameEntry("E1", "100 Darts at Bull", SkillGroup.Bull, GameSettings(plannedDarts = 100)),
+        GameEntry("E4", "Bull Streak", SkillGroup.Bull, GameSettings(plannedDarts = 60)),
+        GameEntry("E5", "Bull Scoring", SkillGroup.Bull, GameSettings(plannedDarts = 60)),
+        GameEntry("E6", "Bull Switch", SkillGroup.Bull, GameSettings(plannedVisits = 33)),
+    )
+
+    private val byId: Map<String, GameEntry> = entries.associateBy { it.id }
+
+    fun find(id: String): GameEntry? = byId[id]
+
+    /** Die Übungen nach Fähigkeit gruppiert, in der Reihenfolge der Spezifikation. */
+    fun bySkill(): Map<SkillGroup, List<GameEntry>> = entries.groupBy { it.skill }
+
+    private fun targetPractice(id: String, name: String, target: Int) = GameEntry(
+        id = id,
+        name = name,
+        skill = SkillGroup.Scoring,
+        defaultSettings = GameSettings(target = target, plannedDarts = TargetPracticeGame.DEFAULT_DARTS),
+        factory = GameFactory { TargetPracticeGame(id, target) },
+    )
+}

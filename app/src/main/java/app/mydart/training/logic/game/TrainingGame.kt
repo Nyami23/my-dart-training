@@ -1,0 +1,131 @@
+package app.mydart.training.logic.game
+
+import app.mydart.training.logic.DartField
+import kotlin.random.Random
+
+/**
+ * Wie der Spieler eine Aufnahme nachträglich erfasst (docs/TRAINING_GAMES.md).
+ *
+ * Die Eingabeart bestimmt die Tastatur im Spielbildschirm und auch, wie viel sich später
+ * auswerten lässt: Aus einem reinen Gesamtscore entstehen keine Einzeldarts und damit keine
+ * Feldstatistik (docs/ACCEPTANCE_TESTS.md, T17).
+ */
+enum class InputKind {
+    /** Je Dart eine grobe Einordnung, etwa Treffer oder linker Nachbar (A2, C4, D3, E1). */
+    CategoryPerDart,
+
+    /** Eine Summe für die ganze Aufnahme (A5, A6, A11, A12). */
+    TotalScore,
+
+    /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, E5). */
+    HitCount,
+
+    /** Je Dart das genaue Feld (A10, B7, C9, D8). */
+    FieldPerDart,
+}
+
+/**
+ * Grobe Einordnung eines Wurfs, wenn das genaue Feld nicht erfasst wird.
+ *
+ * Welche Werte eine Übung anbietet, legt das jeweilige Regelmodul fest. A2 nutzt Treffer,
+ * beide Nachbarn und den sonstigen Fehlwurf (docs/TRAINING_GAMES.md, A2).
+ */
+enum class HitCategory {
+    Hit,
+    LeftNeighbour,
+    RightNeighbour,
+    /** Daneben, aber nicht in einem Nachbarsegment. */
+    OtherMiss,
+    /** Zu weit innen, etwa im großen Single statt im Doppel (C4). */
+    InnerMiss,
+    /** Zu weit außen, etwa im Draht oder daneben (C4). */
+    OuterMiss,
+}
+
+/** Die Eingabe für genau eine Aufnahme. Welche Form gilt, sagt [TrainingGame.inputKind]. */
+sealed interface VisitInput {
+    data class Categories(val values: List<HitCategory>) : VisitInput
+
+    data class Total(val score: Int, val darts: Int) : VisitInput
+
+    data class Hits(val count: Int, val darts: Int) : VisitInput
+
+    /** Null an einer Stelle bedeutet: dieser Dart wurde nicht mehr geworfen. */
+    data class Fields(val values: List<DartField?>) : VisitInput
+}
+
+/** Ein einzelner Dart, so wie er gespeichert wird. Ziel und Treffer stehen nebeneinander. */
+data class RecordedDart(
+    val position: Int,
+    val category: HitCategory,
+    val targetSegment: Int? = null,
+    val targetMultiplier: Int? = null,
+    val hitSegment: Int? = null,
+    val hitMultiplier: Int? = null,
+)
+
+/** Eine ausgewertete Aufnahme, noch ohne Datenbank-Schlüssel. */
+data class RecordedVisit(
+    val value: Int,
+    val dartsThrown: Int,
+    val dartsCounted: Int,
+    val targets: String = "",
+    val restBefore: Int? = null,
+    val restAfter: Int? = null,
+    val bust: Boolean = false,
+    val doubleAttempts: Int = 0,
+    val darts: List<RecordedDart> = emptyList(),
+)
+
+/** Das Ergebnis einer Eingabe: neuer Zustand und die Aufnahme, die gespeichert wird. */
+data class GameStep<S>(val state: S, val visit: RecordedVisit)
+
+/** Was während des Spielens oben angezeigt wird. */
+data class GameProgress(
+    /** Der aktuelle Stand in der Maßeinheit der Übung, etwa Treffer bei A2. */
+    val value: Int,
+    val dartsThrown: Int,
+    /** Geplante Gesamtzahl Darts. Null bei Übungen ohne feste Länge. */
+    val plannedDarts: Int? = null,
+)
+
+/**
+ * Eine Trainingsübung aus docs/TRAINING_GAMES.md als austauschbares Regelmodul.
+ *
+ * Der Zustand [S] ist unveränderlich: Die Rücknahme der letzten Aufnahme stellt einfach den
+ * vorherigen Zustand wieder her (docs/ACCEPTANCE_TESTS.md, T14). Zufall und Uhr kommen von
+ * außen herein, damit Tests feste Werte vorgeben können.
+ */
+interface TrainingGame<S : Any> {
+    /** Spiel-ID aus docs/TRAINING_GAMES.md, etwa "A2". */
+    val id: String
+
+    val inputKind: InputKind
+
+    /** Maßeinheit des Ergebnisses als Schlüssel, etwa "hits" oder "points". */
+    val resultUnit: String
+
+    fun start(settings: GameSettings, random: Random): S
+
+    /** Die Ziele der nächsten Aufnahme in Kurzform, etwa "20" oder "T20,T19,Bull". */
+    fun targets(state: S): List<String>
+
+    /**
+     * Die Einordnungen, die der Spieler bei [InputKind.CategoryPerDart] wählen kann, in der
+     * Reihenfolge der Tasten. Für andere Eingabearten leer.
+     */
+    fun categoryOptions(state: S): List<HitCategory> = emptyList()
+
+    /** Darts in der nächsten Aufnahme. Bei A2 ist die letzte Aufnahme nur einen Dart lang. */
+    fun dartsInNextVisit(state: S): Int
+
+    /** Wertet eine Eingabe aus. Wirft [IllegalArgumentException], wenn sie nicht zur Übung passt. */
+    fun apply(state: S, input: VisitInput): GameStep<S>
+
+    fun isFinished(state: S): Boolean
+
+    fun progress(state: S): GameProgress
+
+    /** Das Endergebnis, das als Rekord und in der Historie steht. */
+    fun resultValue(state: S): Int
+}

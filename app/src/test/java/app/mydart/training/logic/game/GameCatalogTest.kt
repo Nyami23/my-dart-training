@@ -1,0 +1,60 @@
+package app.mydart.training.logic.game
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Der Katalog der Kategorien A bis E (docs/TRAINING_GAMES.md, docs/ACCEPTANCE_TESTS.md T24). */
+class GameCatalogTest {
+
+    @Test
+    fun `the catalog holds the 36 exercises of categories A to E`() {
+        assertEquals(36, GameCatalog.entries.size)
+    }
+
+    @Test
+    fun `every game id appears exactly once`() {
+        val ids = GameCatalog.entries.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
+    fun `every id starts with the letter of its skill group`() {
+        val letters = mapOf(
+            SkillGroup.Scoring to 'A',
+            SkillGroup.Singles to 'B',
+            SkillGroup.Doubles to 'C',
+            SkillGroup.Triples to 'D',
+            SkillGroup.Bull to 'E',
+        )
+        GameCatalog.entries.forEach { entry ->
+            assertEquals("Falsche Gruppe für ${entry.id}", letters[entry.skill], entry.id.first())
+        }
+    }
+
+    @Test
+    fun `A2 to A4 are playable and aim at their own number`() {
+        listOf("A2" to 20, "A3" to 19, "A4" to 18).forEach { (id, target) ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id ist nicht spielbar", entry!!.playable)
+            assertEquals(target, entry.defaultSettings.target)
+            assertEquals(100, entry.defaultSettings.plannedDarts)
+            assertEquals(InputKind.CategoryPerDart, entry.factory!!.inputKind)
+        }
+    }
+
+    @Test
+    fun `an unknown id is not found`() {
+        assertNull(GameCatalog.find("Z9"))
+    }
+
+    @Test
+    fun `grouping keeps the order of the specification`() {
+        val groups = GameCatalog.bySkill()
+        assertEquals(SkillGroup.entries.toSet(), groups.keys)
+        assertEquals(listOf("A2", "A3", "A4"), groups[SkillGroup.Scoring]!!.take(3).map { it.id })
+    }
+}
