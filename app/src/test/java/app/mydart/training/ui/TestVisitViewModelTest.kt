@@ -46,8 +46,12 @@ class TestVisitViewModelTest {
         scheduler.runCurrent()
     }
 
+    /** Schaltet auf Einzeldarts. Voreingestellt ist der Gesamtscore. */
+    private fun useDarts() = viewModel.setMode(InputMode.Darts)
+
     /** Wirft T20, S5, S19 (84 Punkte), die Aufnahme der Abnahme T14. */
     private fun throwT20S5S19() {
+        useDarts()
         viewModel.toggleMultiplier(Multiplier.Triple)
         viewModel.pressNumber(20)
         viewModel.pressNumber(5)
@@ -95,7 +99,16 @@ class TestVisitViewModelTest {
     }
 
     @Test
+    fun `the total score mode is preselected`() {
+        assertEquals(InputMode.Total, state.mode)
+        // Ohne Umschalten bewirken die Zahlentasten der Einzeldarteingabe nichts.
+        viewModel.pressNumber(20)
+        assertTrue(state.draft.isEmpty())
+    }
+
+    @Test
     fun `an unfinished visit is never booked on its own`() {
+        useDarts()
         viewModel.pressNumber(20)
         viewModel.pressNumber(19)
         pass(60_000)
@@ -137,6 +150,7 @@ class TestVisitViewModelTest {
 
     @Test
     fun `the double and triple keys apply to one dart only`() {
+        useDarts()
         viewModel.toggleMultiplier(Multiplier.Double)
         viewModel.pressNumber(16)
         viewModel.pressNumber(16)
@@ -146,6 +160,7 @@ class TestVisitViewModelTest {
 
     @Test
     fun `pressing the same multiplier key again switches back to single`() {
+        useDarts()
         viewModel.toggleMultiplier(Multiplier.Triple)
         viewModel.toggleMultiplier(Multiplier.Triple)
         assertEquals(Multiplier.Single, state.multiplier)
@@ -153,6 +168,7 @@ class TestVisitViewModelTest {
 
     @Test
     fun `bull keys and miss enter their fields`() {
+        useDarts()
         viewModel.pressOuterBull()
         viewModel.pressBull()
         viewModel.pressMiss()
@@ -235,6 +251,7 @@ class TestVisitViewModelTest {
 
     @Test
     fun `the bust key is rejected when no bust is possible`() {
+        useDarts()
         viewModel.pressBust()
         assertEquals(RejectReason.BustNotPossible, state.error)
         assertFalse(state.draftBust)
@@ -318,6 +335,7 @@ class TestVisitViewModelTest {
 
     @Test
     fun `switching the input mode drops a half finished visit`() {
+        useDarts()
         viewModel.pressNumber(20)
         viewModel.setMode(InputMode.Total)
         assertTrue(state.draft.isEmpty())

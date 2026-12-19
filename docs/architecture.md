@@ -1,6 +1,6 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.3.0. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.3.2. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
 ## Aufbau (0.3.0)
 ```
@@ -49,6 +49,8 @@ Tests: Logik (`NicknameRules`, `PreferredDoubles`) und `ProfileViewModel` mit ei
 | Bust | Überworfen, bei Double Out Rest 1 oder Rest 0 ohne Doppel. Rest bleibt wie vor der Aufnahme, Punkte zählen 0 | `STATISTICS.md`: Bustpunkte sind kein Score. |
 | Bust-Taste | Nur aktiv, wenn mit den freien Darts ein Bust möglich ist (`canBust`) | **Vorschlag.** Verhindert Unsinn wie "Bust" bei Rest 501. Bei Einzeldarts erkennt die App einen Bust auch selbst. |
 | Gesamtscore | Unmögliche Summen werden mit konkretem Grund abgelehnt, die Eingabe bleibt stehen | `UI_UX.md`. Zu hohe Summen und Rest 1 laufen über die Bust-Taste, nicht automatisch. |
+| Voreinstellung (0.3.2) | Gesamtscore, umschaltbar auf Einzeldarts | Am Board tippt man üblicherweise eine Zahl statt drei Feldern. Einzeldarts braucht man nur, wenn die Felder wirklich erfasst werden sollen. |
+| Aufbau (0.3.2) | Einstellungen oben, darunter der Rest groß und mittig | Der Rest ist die Zahl, auf die man während des Spiels schaut. Im Gesamtscore-Modus passt der Bildschirm damit ohne Scrollen auf ein Telefon, bei Einzeldarts bleibt wegen der größeren Tastatur ein Stück Wischen. |
 | Buchen | Nach dem letzten Dart (oder Bust/Checkout) nach 3 Sekunden automatisch. "Jetzt buchen" überspringt die Wartezeit | `UI_UX.md` schlägt drei Sekunden vor. Der Wert ist ein Konstruktorparameter, damit Tests ihn verkürzen. |
 | Korrigieren | Dart antippen, nächste Taste ersetzt ihn, die Wartezeit läuft neu. Endet die Aufnahme dadurch früher, entfallen spätere Darts | Spätere Darts würden sonst nach einem Bust oder Checkout stehen bleiben. |
 | Zurücknehmen | Eine Taste: zuerst die laufende Aufnahme verwerfen, danach jeweils die letzte gebuchte | Der Rest wird aus den gebuchten Aufnahmen berechnet, daher stellt Zurücknehmen den Ausgangsstand zwangsläufig wieder her (T14). |

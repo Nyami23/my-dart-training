@@ -84,7 +84,7 @@
     <string name="test_book_now">Book now</string>
     <string name="test_draft_sum">Visit: %1$d</string>
     <string name="test_replace_hint">Tap a key to replace this dart.</string>
-    <string name="test_booking_hint">Booked automatically in a moment. Tap a dart to replace it.</string>
+    <string name="test_booking_hint">Booking shortly, tap a dart to change it.</string>
     <string name="test_outcome_bust">Bust, remaining stays %1$d</string>
     <string name="test_outcome_checkout">Checkout!</string>
     <string name="test_history_title">Last visits</string>
