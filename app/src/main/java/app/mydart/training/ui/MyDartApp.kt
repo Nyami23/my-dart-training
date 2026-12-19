@@ -15,7 +15,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +50,19 @@ private val MaxContentWidth = 720.dp
 @Composable
 fun MyDartApp(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Surface setzt die Textfarbe für alles darunter. Ohne sie wäre Text in der Ersteinrichtung
+    // (die außerhalb des Scaffolds liegt) schwarz auf dunklem Grund.
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+    ) {
+        AppContent(state, viewModel)
+    }
+}
+
+@Composable
+private fun AppContent(state: ProfileUiState, viewModel: ProfileViewModel) {
     when (val current = state) {
         // Kurzer Moment beim Start, in dem die Datenbank gelesen wird: nichts zeigen statt Flackern.
         ProfileUiState.Loading -> Box(Modifier.fillMaxSize())
