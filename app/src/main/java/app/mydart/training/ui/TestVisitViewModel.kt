@@ -39,7 +39,9 @@ data class TestVisitUiState(
     /** Zu ersetzender Dart (Index in [draft]) oder null. */
     val selectedSlot: Int? = null,
     val multiplier: Multiplier = Multiplier.Single,
-    val mode: InputMode = InputMode.Darts,
+    // Gesamtscore ist die übliche Eingabe am Board: eine Zahl statt drei Feldern.
+    // Wer die Felder einzeln erfassen will, schaltet um.
+    val mode: InputMode = InputMode.Total,
     val totalText: String = "",
     val error: RejectReason? = null,
     /** Ob die Bust-Taste jetzt etwas bewirken darf. Wird bei jeder Änderung neu berechnet. */

@@ -57,7 +57,7 @@ import app.mydart.training.ui.theme.TextSecondary
 private val KeyHeight = 52.dp
 private val KeySpacing = 6.dp
 private val ActionColumnWidth = 76.dp
-private val StatusAreaHeight = 112.dp
+private val StatusLineHeight = 36.dp
 
 /**
  * Testbildschirm der Version 0.3.0: eine Aufnahme eingeben, einzelne Darts ersetzen und zurücknehmen.
@@ -77,7 +77,10 @@ fun TestVisitScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        // Enge Abstände: Im Gesamtscore-Modus, der Voreinstellung, sind Rest, Eingabe und
+        // Tasten damit ohne Scrollen zusammen sichtbar. Bei Einzeldarts braucht die größere
+        // Tastatur mehr Platz, dort bleibt ein Stück Wischen.
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.test_back)) }
@@ -112,12 +115,8 @@ fun TestVisitScreen(
 @Composable
 private fun RestCard(state: TestVisitUiState, viewModel: TestVisitViewModel) {
     AppCard {
-        Text(stringResource(R.string.test_rest), style = MaterialTheme.typography.labelLarge, color = TextSecondary)
-        // Live-Rest: zeigt schon während der Eingabe, wo der Rest nach dieser Aufnahme stünde.
-        Text(
-            text = state.draftVisit.restAfter.toString(),
-            style = MaterialTheme.typography.displayMedium,
-        )
+        // Einstellungen oben, der Rest darunter: Der Rest ist die Zahl, auf die man
+        // während des Spiels schaut, und steht deshalb groß und mittig für sich.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ChoiceChip(
                 selected = state.rule == FinishRule.DoubleOut,
@@ -143,6 +142,20 @@ private fun RestCard(state: TestVisitUiState, viewModel: TestVisitViewModel) {
                 onClick = { viewModel.setMode(InputMode.Total) },
             )
         }
+        Text(
+            text = stringResource(R.string.test_rest),
+            style = MaterialTheme.typography.labelLarge,
+            color = TextSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Live-Rest: zeigt schon während der Eingabe, wo der Rest nach dieser Aufnahme stünde.
+        Text(
+            text = state.draftVisit.restAfter.toString(),
+            style = MaterialTheme.typography.displayLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -160,39 +173,45 @@ private fun DraftCard(state: TestVisitUiState, viewModel: TestVisitViewModel) {
                 )
             }
         }
-        Text(
-            stringResource(R.string.test_draft_sum, visit.score),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        // Feste Höhe, damit die Tasten darunter nicht springen, wenn Hinweise erscheinen oder verschwinden.
-        Column(modifier = Modifier.height(StatusAreaHeight)) { DraftStatus(state, visit, viewModel) }
-    }
-}
-
-@Composable
-private fun DraftStatus(state: TestVisitUiState, visit: Visit, viewModel: TestVisitViewModel) {
-    Column {
-        when {
-            state.selectedSlot != null ->
-                Text(stringResource(R.string.test_replace_hint), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
-            state.draftFinished -> {
-                when (visit.outcome) {
-                    VisitOutcome.Bust -> Text(
-                        stringResource(R.string.test_outcome_bust, visit.restBefore),
-                        color = Negative,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    VisitOutcome.Checkout -> Text(
-                        stringResource(R.string.test_outcome_checkout),
-                        color = Positive,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    VisitOutcome.Normal -> Unit
-                }
-                Text(stringResource(R.string.test_booking_hint), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+        // Summe und "Jetzt buchen" teilen sich eine Zeile, damit die Karte flach bleibt
+        // und die Tasten darunter ohne Scrollen erreichbar sind.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(R.string.test_draft_sum, visit.score),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            if (state.draftFinished) {
                 TextButton(onClick = viewModel::bookNow) { Text(stringResource(R.string.test_book_now)) }
             }
         }
+        // Feste Höhe, damit die Tasten darunter nicht springen, wenn der Hinweis wechselt.
+        Box(modifier = Modifier.height(StatusLineHeight)) { DraftStatus(state, visit) }
+    }
+}
+
+/** Eine Zeile Rückmeldung zur laufenden Aufnahme: Ersetzen, Bust, Checkout oder Buchungshinweis. */
+@Composable
+private fun DraftStatus(state: TestVisitUiState, visit: Visit) {
+    when {
+        state.selectedSlot != null ->
+            Text(stringResource(R.string.test_replace_hint), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+        !state.draftFinished -> Unit
+        visit.outcome == VisitOutcome.Bust -> Text(
+            stringResource(R.string.test_outcome_bust, visit.restBefore),
+            color = Negative,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        visit.outcome == VisitOutcome.Checkout -> Text(
+            stringResource(R.string.test_outcome_checkout),
+            color = Positive,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        else -> Text(
+            stringResource(R.string.test_booking_hint),
+            color = TextSecondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
