@@ -1,20 +1,42 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.1.0. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.2.0. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
-## Aufbau (0.1.0)
+## Aufbau (0.2.0)
 ```
 app/src/main/java/app/mydart/training/
   MainActivity.kt        Einstieg, setzt Theme und Wurzel-Composable
   AppSection.kt          Die fünf Bereiche der Navigation (reine Kotlin-Klasse, testbar)
   LanguageManager.kt     Sprachwahl System / Deutsch / English
+  MyDartApplication.kt   Hält die Datenbank, reicht das Repository an die ViewModels
+  data/                  Daten: Profile (Tabelle), ProfileDao, AppDatabase, ProfileRepository
+  logic/                 Reine Regeln ohne Android: NicknameRules, PreferredDoubles
   ui/
-    MyDartApp.kt         Scaffold mit unterer Navigation
-    Components.kt        Karte und "noch nicht umgesetzt"-Kennzeichen
-    screens/             Startseite, Platzhalter, Profil
+    MyDartApp.kt         Zeigt je nach Profilzustand Ersteinrichtung oder Scaffold mit Navigation
+    ProfileViewModel.kt  Ersteinrichtung, Profil und Einstellungen, speichert jede Änderung sofort
+    Components.kt        Karte, Kennzeichen, Auswahl-Chip, Schalterzeile
+    screens/             Ersteinrichtung, Startseite, Platzhalter, Profil
     theme/               Farben, Theme, Schrift
 ```
-Noch nicht vorhanden: Datenbank, ViewModels, Domänenlogik. Sie kommen ab 0.2.0 bzw. 0.3.0 (siehe `ROADMAP.md`).
+Noch nicht vorhanden: Spiellogik (Eingabe, Regeln, Statistik). Sie kommt ab 0.3.0 (siehe `ROADMAP.md`).
+
+## Profil und Datenbank (0.2.0)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Speicher | Nur Room, kein DataStore | Die Spezifikation empfiehlt beides. Profil und Einstellungen in einer Datenbankdatei geben der späteren Sicherung (0.10.0) einen konsistenten Stand. **Abweichung von der Empfehlung.** |
+| Tabelle | Eine Zeile `profile` mit fester ID 1 | Pro Installation gibt es genau ein Hauptprofil. Keine Zeile bedeutet: Ersteinrichtung steht aus. |
+| Modell | Die Tabellenklasse `Profile` ist zugleich das Modell der Oberfläche | Eine Schicht weniger bei einer flachen Tabelle. Bei komplexeren Daten ab 0.3.0 wird getrennt, falls nötig. |
+| Schema | Exportiert nach `app/schemas/`, Datenbankversion 1 | Ab der ersten Änderung lassen sich Migrationen gegen alte Fassungen prüfen. Kein destruktiver Neuaufbau (`TECHNICAL_SPECIFICATION.md`). |
+| Sprache | Bleibt bei Android (`LocaleManager`), nicht in der Datenbank | Das System merkt sie sich selbst. Bei der Sicherung (0.10.0) wird sie extra mitgenommen. |
+| Startniveau | Drei Stufen: Einsteiger, Fortgeschritten, Erfahren | **Vorschlag.** Die Spezifikation verlangt eine manuelle Wahl, nennt aber keine Stufen. Bewusst ohne Zahlen, keine offizielle Einstufung. |
+| Spitzname | Pflicht in der Ersteinrichtung, höchstens 100 Zeichen, Emojis zählen einfach | Alles liegt lokal, das Limit schützt nur vor absurden Eingaben. |
+| Ersteinrichtung | Überspringbar, dann Standardwerte und leerer Name | Niemand soll vor der ersten Benutzung zu Angaben gezwungen werden. |
+| Wurfhand und Tastenlayout | Zwei getrennte Werte | `UI_UX.md` führt beides getrennt auf. Bei der Einrichtung folgt das Layout der Wurfhand. |
+| Einstellungen ohne Wirkung | Finishhilfe, Konzentrationsmodus, Countdown-Ton, Tastenlayout und bevorzugte Doppel werden schon gespeichert und als "wirkt mit späteren Funktionen" gekennzeichnet | So geht später kein Wert verloren und es gibt keine unerklärten Schalter. |
+| Nicht in 0.2.0 | Trainingsvorgaben, Sicherung, Wiederherstellung, Exporte, Änderungsübersicht | Sie hängen an Übungen (ab 0.4.0) bzw. an 0.10.0. |
+| Zugriff | `MyDartApplication` hält die Datenbank, ViewModel-Fabrik holt das Repository | Zwei Zeilen von Hand genügen, keine Injektions-Bibliothek. |
+
+Tests: Logik (`NicknameRules`, `PreferredDoubles`) und `ProfileViewModel` mit einem Speicher im Arbeitsspeicher. Testnamen sind englische Sätze, die das erwartete Verhalten beschreiben.
 
 ## Entscheidungen
 

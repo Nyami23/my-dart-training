@@ -25,7 +25,7 @@ import app.mydart.training.ui.theme.TextSecondary
  * Keine Beispieldaten, damit nichts wie eine echte Statistik aussieht.
  */
 @Composable
-fun HomeScreen(onOpenTraining: () -> Unit) {
+fun HomeScreen(nickname: String, onOpenTraining: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -37,6 +37,14 @@ fun HomeScreen(onOpenTraining: () -> Unit) {
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
         )
+        // Ohne Namen (Ersteinrichtung übersprungen) keine Begrüßung statt "Hallo, ".
+        if (nickname.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.home_greeting, nickname),
+                style = MaterialTheme.typography.titleMedium,
+                color = TextSecondary,
+            )
+        }
 
         AppCard {
             Text(stringResource(R.string.home_start_title), style = MaterialTheme.typography.titleMedium)

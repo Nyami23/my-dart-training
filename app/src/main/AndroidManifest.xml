@@ -4,6 +4,7 @@
     <!-- Bewusst keine Berechtigungen, auch kein Internet: die App arbeitet komplett offline. -->
 
     <application
+        android:name=".MyDartApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
