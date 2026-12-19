@@ -1,0 +1,388 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "13c3240f685a44c3014ff667ba35d63f",
+    "entities": [
+      {
+        "tableName": "profile",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `nickname` TEXT NOT NULL, `throwingHand` TEXT NOT NULL, `layoutHand` TEXT NOT NULL, `startLevel` TEXT NOT NULL, `preferredDoubles` TEXT NOT NULL, `finishHelp` INTEGER NOT NULL, `concentrationMode` INTEGER NOT NULL, `countdownSound` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nickname",
+            "columnName": "nickname",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "throwingHand",
+            "columnName": "throwingHand",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "layoutHand",
+            "columnName": "layoutHand",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startLevel",
+            "columnName": "startLevel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "preferredDoubles",
+            "columnName": "preferredDoubles",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishHelp",
+            "columnName": "finishHelp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "concentrationMode",
+            "columnName": "concentrationMode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "countdownSound",
+            "columnName": "countdownSound",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "training_session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `gameId` TEXT NOT NULL, `status` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `finishedAt` INTEGER, `playedMillis` INTEGER NOT NULL, `result_value` INTEGER, `result_unit` TEXT, `darts_thrown` INTEGER NOT NULL, `set_target` INTEGER, `set_plannedDarts` INTEGER, `set_plannedVisits` INTEGER, `set_startRest` INTEGER, `set_finishRule` TEXT, `set_timeLimitSeconds` INTEGER, `set_extras` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gameId",
+            "columnName": "gameId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "startedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishedAt",
+            "columnName": "finishedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "playedMillis",
+            "columnName": "playedMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resultValue",
+            "columnName": "result_value",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "resultUnit",
+            "columnName": "result_unit",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dartsThrown",
+            "columnName": "darts_thrown",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "settings.target",
+            "columnName": "set_target",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settings.plannedDarts",
+            "columnName": "set_plannedDarts",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settings.plannedVisits",
+            "columnName": "set_plannedVisits",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settings.startRest",
+            "columnName": "set_startRest",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settings.finishRule",
+            "columnName": "set_finishRule",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "settings.timeLimitSeconds",
+            "columnName": "set_timeLimitSeconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "settings.extras",
+            "columnName": "set_extras",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "training_visit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `session_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `targets` TEXT NOT NULL, `input_kind` TEXT NOT NULL, `darts_thrown` INTEGER NOT NULL, `darts_counted` INTEGER NOT NULL, `visit_value` INTEGER NOT NULL, `rest_before` INTEGER, `rest_after` INTEGER, `bust` INTEGER NOT NULL, `double_attempts` INTEGER NOT NULL, FOREIGN KEY(`session_id`) REFERENCES `training_session`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionId",
+            "columnName": "session_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targets",
+            "columnName": "targets",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inputKind",
+            "columnName": "input_kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dartsThrown",
+            "columnName": "darts_thrown",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dartsCounted",
+            "columnName": "darts_counted",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "visit_value",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "restBefore",
+            "columnName": "rest_before",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "restAfter",
+            "columnName": "rest_after",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bust",
+            "columnName": "bust",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "doubleAttempts",
+            "columnName": "double_attempts",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_training_visit_session_id",
+            "unique": false,
+            "columnNames": [
+              "session_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_training_visit_session_id` ON `${TABLE_NAME}` (`session_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "training_session",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "session_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "visit_dart",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `visit_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `target_segment` INTEGER, `target_multiplier` INTEGER, `category` TEXT NOT NULL, `hit_segment` INTEGER, `hit_multiplier` INTEGER, FOREIGN KEY(`visit_id`) REFERENCES `training_visit`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "visitId",
+            "columnName": "visit_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetSegment",
+            "columnName": "target_segment",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "targetMultiplier",
+            "columnName": "target_multiplier",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "category",
+            "columnName": "category",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hitSegment",
+            "columnName": "hit_segment",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "hitMultiplier",
+            "columnName": "hit_multiplier",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_visit_dart_visit_id",
+            "unique": false,
+            "columnNames": [
+              "visit_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_visit_dart_visit_id` ON `${TABLE_NAME}` (`visit_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "training_visit",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "visit_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "game_favorite",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`gameId` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`gameId`))",
+        "fields": [
+          {
+            "fieldPath": "gameId",
+            "columnName": "gameId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "addedAt",
+            "columnName": "addedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "gameId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '13c3240f685a44c3014ff667ba35d63f')"
+    ]
+  }
+}

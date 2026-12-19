@@ -14,15 +14,12 @@
     <string name="home_start_text">No session yet. Your records, goals and plans will show up here once you have trained.</string>
     <string name="home_start_button">Go to Training</string>
     <string name="home_records_title">Personal records</string>
-    <string name="home_records_text">Empty for now. Records appear after your first completed session.</string>
     <string name="home_goals_title">Daily and weekly goals</string>
     <string name="home_goals_text">No goals set. You will be able to create goals here.</string>
     <string name="home_plan_title">Current plan</string>
     <string name="home_plan_text">No plan active. Weekly plans will be shown here.</string>
     <string name="home_favorites_title">Favorites</string>
-    <string name="home_favorites_text">No favorites yet. Favorite exercises can be started directly from here.</string>
 
-    <string name="placeholder_training">Here you will find all training exercises, grouped by category, with plans and your own variants.</string>
     <string name="placeholder_match">Here you will play 301 and 501 on this device, alone, against a bot or with friends.</string>
     <string name="placeholder_statistics">Here you will see reports, trends and recommendations based on your throws.</string>
 
@@ -98,4 +95,59 @@
     <string name="test_error_leaves_one">That would leave 1, which can\'t be finished with double out. Use the Bust key.</string>
     <string name="test_error_cannot_finish">This remaining score can\'t be checked out with three darts, so the total can\'t be the checkout.</string>
     <string name="test_error_bust_not_possible">No bust is possible with the darts left.</string>
+
+    <!-- Training: Uebungen und Einheiten (0.4.0) -->
+    <string name="skill_scoring">Scoring</string>
+    <string name="skill_singles">Singles and precision</string>
+    <string name="skill_doubles">Doubles</string>
+    <string name="skill_triples">Triples</string>
+    <string name="skill_bull">Bull</string>
+
+    <string name="training_resume_title">Unfinished session</string>
+    <string name="training_resume_text">%1$s was interrupted. Carry on where you stopped, or end it.</string>
+    <string name="training_resume_continue">Continue</string>
+    <string name="training_resume_end">End it</string>
+    <string name="training_soon">Comes later in 0.4.0</string>
+    <string name="training_favorite_add">Add to favorites</string>
+    <string name="training_favorite_remove">Remove from favorites</string>
+    <string name="training_record_short">Record %1$d</string>
+
+    <string name="game_start">Start</string>
+    <string name="game_target">Target number</string>
+    <string name="game_darts">Darts</string>
+    <string name="game_info_target_practice">Throw at one number. Every hit in that segment scores one point, whatever the ring. After each visit you enter for every dart whether it hit, went into the left or right neighbour, or missed elsewhere.</string>
+    <string name="game_progress">Dart %1$d of %2$d</string>
+    <string name="game_visit">Visit %1$d</string>
+    <string name="game_hits">Hits %1$d</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_paused_title">Paused</string>
+    <string name="game_continue">Continue</string>
+    <string name="game_resumed_hint">Continued after an interruption.</string>
+    <string name="game_exit_title">End this session?</string>
+    <string name="game_exit_text">It stays saved as ended and will not count as a record.</string>
+    <string name="game_exit_confirm">End session</string>
+    <string name="game_exit_cancel">Keep playing</string>
+    <string name="game_book_now">Book now</string>
+    <string name="game_booking_hint">Booking shortly, tap a dart to change it.</string>
+    <string name="game_undo">Undo</string>
+    <string name="game_dart_empty">–</string>
+
+    <string name="category_hit">Hit</string>
+    <string name="category_left">Left</string>
+    <string name="category_right">Right</string>
+    <string name="category_other">Miss</string>
+
+    <string name="game_result_title">Session finished</string>
+    <string name="game_result_hits">%1$d of %2$d darts hit</string>
+    <string name="game_result_rate">Hit rate %1$d%%</string>
+    <string name="game_result_record_new">New record</string>
+    <string name="game_result_record_old">Your record so far: %1$d</string>
+    <string name="game_result_duration">Time %1$s</string>
+    <string name="game_result_misses">Misses: %1$d left, %2$d right, %3$d elsewhere</string>
+    <string name="game_result_again">Play again</string>
+    <string name="game_result_done">Done</string>
+
+    <string name="home_start_text_again">Pick an exercise and get going.</string>
+    <string name="home_records_empty">No records yet. They appear after your first finished session.</string>
+    <string name="home_favorites_empty">No favorites yet. Mark an exercise in Training with the star.</string>
 </resources>

@@ -1,26 +1,34 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.3.2. Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.4.0 (Schritt 1 von 4). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
-## Aufbau (0.3.0)
+## Aufbau (0.4.0)
 ```
 app/src/main/java/app/mydart/training/
   MainActivity.kt        Einstieg, setzt Theme und Wurzel-Composable
   AppSection.kt          Die fünf Bereiche der Navigation (reine Kotlin-Klasse, testbar)
   LanguageManager.kt     Sprachwahl System / Deutsch / English
-  MyDartApplication.kt   Hält die Datenbank, reicht das Repository an die ViewModels
-  data/                  Daten: Profile (Tabelle), ProfileDao, AppDatabase, ProfileRepository
+  MyDartApplication.kt   Hält die Datenbank, reicht die Repositories an die ViewModels
+  data/                  Tabellen und Zugriff: Profile, TrainingSession, TrainingVisit, VisitDart,
+                         GameFavorite, die beiden Daos, AppDatabase (mit Migration), die Repositories
+                         und VisitMapping (Regeln <-> Zeilen)
   logic/                 Reine Regeln ohne Android: NicknameRules, PreferredDoubles,
                          DartField (Felder und Scheibe), ScoreRules (erreichbare Summen, Checkouts), X01Rules (Aufnahme auswerten)
+  logic/game/            Regelmodule: TrainingGame (Schnittstelle), GameRunner (Ablauf und Rücknahme),
+                         GameSettings (Regelkopie), GameCatalog (36 IDs der Kategorien A–E),
+                         TargetPracticeGame (A2, A3, A4)
   ui/
     MyDartApp.kt         Zeigt je nach Profilzustand Ersteinrichtung oder Scaffold mit Navigation
     ProfileViewModel.kt  Ersteinrichtung, Profil und Einstellungen, speichert jede Änderung sofort
+    TrainingCatalogViewModel.kt  Übungsliste, Favoriten, Rekorde, unterbrochene Einheit
+    TrainingSessionViewModel.kt  Ablauf einer Einheit: Info, Spielen, Pause, Ergebnis, Fortsetzen
     TestVisitViewModel.kt  Eingabe einer Aufnahme: Darts, Gesamtscore, Ersetzen, Automatisch-Buchen, Zurücknehmen
     Components.kt        Karte, Kennzeichen, Auswahl-Chip, Schalterzeile
-    screens/             Ersteinrichtung, Startseite, Platzhalter, Profil, Training, Testaufnahme
+    screens/             Ersteinrichtung, Startseite, Platzhalter, Profil, Training, Trainingseinheit, Testaufnahme
     theme/               Farben, Theme, Schrift
 ```
-Noch nicht vorhanden: Spielabläufe, Übungen und Statistik. Sie kommen ab 0.4.0 (siehe `ROADMAP.md`).
+Noch nicht vorhanden: die Übungen außer A2 bis A4, die Kategorien F bis I, Matches und Statistik
+(siehe `ROADMAP.md`).
 
 ## Profil und Datenbank (0.2.0)
 | Thema | Entscheidung | Begründung |
@@ -59,6 +67,36 @@ Tests: Logik (`NicknameRules`, `PreferredDoubles`) und `ProfileViewModel` mit ei
 | Einstieg | Karte "Testaufnahme" im Bereich Training | Es gibt noch kein Spiel. Der Bildschirm ist als Test gekennzeichnet und verschwindet, sobald A2 spielbar ist. |
 
 Tests: `DartFieldTest`, `ScoreRulesTest`, `X01RulesTest` (reine Logik, T01 bis T04) und `TestVisitViewModelTest` (T14, Buchen, Ersetzen, Zurücknehmen, Gesamtscore) mit künstlicher Zeit.
+
+## Trainingseinheiten (0.4.0, Schritt 1)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Regelmodul | `TrainingGame<S>` mit unveränderlichem Zustand `S`: Startzustand, Ziele der nächsten Aufnahme, Dartzahl der nächsten Aufnahme, Auswertung, Endbedingung, Ergebnis | Alle 36 Übungen teilen sich einen Bildschirm und einen Ablauf. Unveränderlich, weil die Rücknahme dann nur den vorherigen Zustand zurückholt statt Zähler rückwärts zu rechnen (T14). |
+| Ablauf | `GameRunner<S>` kapselt den Zustandstyp und merkt sich die Zustände vor jeder Aufnahme | Das ViewModel arbeitet mit `GameRunner<*>` und kommt trotzdem an alles heran, was der Bildschirm braucht. |
+| Zufall und Uhr | Kommen als `Random` und `GameClock` von außen | Tests geben feste Werte vor. Der Startwert des Zufalls gehört zur Regelkopie, damit eine unterbrochene Einheit dieselbe Zielfolge bekommt (A10, D5). |
+| Eingabearten | Vier: Kategorie je Dart, Gesamtscore, Trefferanzahl, Feld je Dart | So steht in `TRAINING_GAMES.md` je Übung, was erfasst wird. Aus einem reinen Gesamtscore entstehen keine Einzeldarts und damit keine Feldstatistik (T17). |
+| Katalog | Die 36 IDs der Kategorien A bis E liegen im Code, nicht in der Datenbank | Die IDs sind verbindlich und ändern sich nicht durch Nutzereingaben. Übungsnamen bleiben unübersetzt ("Bob's 27"), weil es feststehende Bezeichnungen sind. |
+| Regelkopie | Feste Felder (`GameSettings`) plus ein kleines `extras`-Feld im Format `a=1;b=2` statt JSON | Room liest feste Felder ohne zusätzliche Bibliothek. Die Werte bleiben lesbar, auch wenn der Katalog im Code sich später ändert. |
+| Datenmodell | Drei Tabellen: `training_session` (Einheit mit Regelkopie und Ergebnis), `training_visit` (Aufnahme), `visit_dart` (Dart, optional) | `STATISTICS.md` braucht je Dart Ziel und Treffer, damit B8, C6 und D6 später zählen können, wie oft ein Feld angespielt und getroffen wurde. Bei Gesamtscore-Eingabe entstehen bewusst keine Dartzeilen. |
+| Reale und gewertete Darts | Getrennte Spalten je Aufnahme | Bei einem Bust mit Dartbudget verfallen Restplätze, geworfen wurde trotzdem (`TRAINING_GAMES.md`, Abschnitt F). |
+| Migration | `MIGRATION_1_2` legt die vier neuen Tabellen an, das Profil bleibt unberührt | Daten müssen Updates überleben (`TECHNICAL_SPECIFICATION.md`). Kein destruktiver Neuaufbau. |
+| Fortsetzen (T16) | Die gespeicherten Aufnahmen werden erneut ausgewertet, statt einen Zwischenstand zu speichern | So gibt es nur eine Wahrheit. Ein Fortsetzen kann nicht von den gespeicherten Aufnahmen abweichen, und es entstehen keine Doppeleinträge. |
+| Abschnitte | Info und Einstellungen auf einem Bildschirm, dann Spielen, Pause, Ergebnis | Die Erklärung einer Übung ist kurz. Ein eigener Schritt nur für zwei Einstellungen wäre ein Klick ohne Gewinn. |
+| Abbrechen | Zurückgehen fragt nach. Die Einheit bleibt als "abgebrochen" gespeichert und zählt nicht als Rekord | `UI_UX.md` verlangt die Sicherheitsabfrage. Geworfene Darts gehen nicht verloren, erfinden aber auch keinen Rekord. |
+| Bildschirm | Bleibt während des Spielens an | Zwischen zwei Aufnahmen vergeht am Board mehr Zeit als die übliche Abschaltzeit. |
+| Buchen | Wie bei der Testaufnahme: nach dem letzten Dart drei Sekunden Korrekturzeit, "Jetzt buchen" überspringt sie | Dieselbe Bedienung wie in 0.3.x, damit nichts neu gelernt werden muss. |
+| Favoriten | Eigene Tabelle `game_favorite`, nur die ID | Alles Weitere steht im Katalog im Code. |
+| Rekorde | Aus den abgeschlossenen Einheiten berechnet, keine eigene Tabelle | Es gibt dann keinen zweiten Stand, der veralten kann. Abgebrochene Einheiten zählen nicht. |
+| Erklärungen zu Übungen | Als Texte in der Oberfläche, nicht im Katalog | So bleibt `logic/game` frei von Android-Ressourcen und ohne Gerät testbar. |
+
+Tests: `TargetPracticeGameTest` (A2-Regeln inkl. letzter Ein-Dart-Aufnahme), `GameRunnerTest` (T14, T16),
+`GameCatalogTest` (36 IDs einmalig, Vorarbeit für T24), `GameSettingsTest`, `VisitMappingTest`
+(Rundreise durch die Zeilen) sowie `TrainingSessionViewModelTest` und `TrainingCatalogViewModelTest`
+mit einem Speicher im Arbeitsspeicher und gestellter Uhr.
+
+Offen: Ein automatischer Migrationstest fehlt. Rooms `MigrationTestHelper` läuft nur auf einem Gerät
+oder mit Robolectric; beides ist in der CI heute nicht eingerichtet. Die Migration 1→2 wurde für
+diese Version von Hand im Emulator geprüft (siehe `protokoll/0.4.0-schritt-1.md`).
 
 ## Entscheidungen
 

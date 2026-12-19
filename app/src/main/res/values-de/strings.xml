@@ -13,15 +13,12 @@
     <string name="home_start_text">Noch keine Einheit absolviert. Rekorde, Ziele und Pläne erscheinen hier, sobald du trainiert hast.</string>
     <string name="home_start_button">Zum Training</string>
     <string name="home_records_title">Persönliche Rekorde</string>
-    <string name="home_records_text">Noch leer. Rekorde erscheinen nach deiner ersten abgeschlossenen Einheit.</string>
     <string name="home_goals_title">Tages- und Wochenziele</string>
     <string name="home_goals_text">Keine Ziele gesetzt. Hier wirst du Ziele anlegen können.</string>
     <string name="home_plan_title">Aktueller Plan</string>
     <string name="home_plan_text">Kein Plan aktiv. Hier siehst du später deinen Wochenplan.</string>
     <string name="home_favorites_title">Favoriten</string>
-    <string name="home_favorites_text">Noch keine Favoriten. Favorisierte Übungen kannst du später direkt von hier starten.</string>
 
-    <string name="placeholder_training">Hier findest du später alle Trainingsübungen nach Kategorien sortiert, dazu Pläne und eigene Varianten.</string>
     <string name="placeholder_match">Hier spielst du später 301 und 501 an diesem Gerät, allein, gegen einen Bot oder mit Freunden.</string>
     <string name="placeholder_statistics">Hier siehst du später Berichte, Trends und Empfehlungen auf Basis deiner Würfe.</string>
 
@@ -97,4 +94,59 @@
     <string name="test_error_leaves_one">Damit bliebe Rest 1, der sich mit Double Out nicht beenden lässt. Nimm die Bust-Taste.</string>
     <string name="test_error_cannot_finish">Dieser Rest lässt sich mit drei Darts nicht auschecken, deshalb kann der Score kein Checkout sein.</string>
     <string name="test_error_bust_not_possible">Mit den restlichen Darts ist kein Bust möglich.</string>
+
+    <!-- Training: Uebungen und Einheiten (0.4.0) -->
+    <string name="skill_scoring">Scoring</string>
+    <string name="skill_singles">Singles und Präzision</string>
+    <string name="skill_doubles">Doppeltraining</string>
+    <string name="skill_triples">Tripletraining</string>
+    <string name="skill_bull">Bulltraining</string>
+
+    <string name="training_resume_title">Unterbrochene Einheit</string>
+    <string name="training_resume_text">%1$s wurde unterbrochen. Mach dort weiter, wo du aufgehört hast, oder beende sie.</string>
+    <string name="training_resume_continue">Fortsetzen</string>
+    <string name="training_resume_end">Beenden</string>
+    <string name="training_soon">Kommt später in 0.4.0</string>
+    <string name="training_favorite_add">Zu Favoriten</string>
+    <string name="training_favorite_remove">Favorit entfernen</string>
+    <string name="training_record_short">Rekord %1$d</string>
+
+    <string name="game_start">Starten</string>
+    <string name="game_target">Zielzahl</string>
+    <string name="game_darts">Darts</string>
+    <string name="game_info_target_practice">Wirf auf eine Zahl. Jeder Treffer im Segment zählt einen Punkt, egal in welchem Ring. Nach jeder Aufnahme gibst du für jeden Dart ein, ob er getroffen hat, im linken oder rechten Nachbarn lag oder sonst daneben ging.</string>
+    <string name="game_progress">Dart %1$d von %2$d</string>
+    <string name="game_visit">Aufnahme %1$d</string>
+    <string name="game_hits">Treffer %1$d</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_paused_title">Pause</string>
+    <string name="game_continue">Weiterspielen</string>
+    <string name="game_resumed_hint">Nach einer Unterbrechung fortgesetzt.</string>
+    <string name="game_exit_title">Einheit beenden?</string>
+    <string name="game_exit_text">Sie bleibt als beendet gespeichert und zählt nicht als Rekord.</string>
+    <string name="game_exit_confirm">Beenden</string>
+    <string name="game_exit_cancel">Weiterspielen</string>
+    <string name="game_book_now">Jetzt buchen</string>
+    <string name="game_booking_hint">Wird gleich gebucht, Dart antippen zum Ändern.</string>
+    <string name="game_undo">Zurücknehmen</string>
+    <string name="game_dart_empty">–</string>
+
+    <string name="category_hit">Treffer</string>
+    <string name="category_left">Links</string>
+    <string name="category_right">Rechts</string>
+    <string name="category_other">Daneben</string>
+
+    <string name="game_result_title">Einheit beendet</string>
+    <string name="game_result_hits">%1$d von %2$d Darts getroffen</string>
+    <string name="game_result_rate">Trefferquote %1$d%%</string>
+    <string name="game_result_record_new">Neuer Rekord</string>
+    <string name="game_result_record_old">Bisheriger Rekord: %1$d</string>
+    <string name="game_result_duration">Dauer %1$s</string>
+    <string name="game_result_misses">Daneben: %1$d links, %2$d rechts, %3$d sonstige</string>
+    <string name="game_result_again">Nochmal spielen</string>
+    <string name="game_result_done">Fertig</string>
+
+    <string name="home_start_text_again">Such dir eine Übung aus und leg los.</string>
+    <string name="home_records_empty">Noch keine Rekorde. Sie erscheinen nach deiner ersten abgeschlossenen Einheit.</string>
+    <string name="home_favorites_empty">Noch keine Favoriten. Markiere eine Übung im Training mit dem Stern.</string>
 </resources>

@@ -35,6 +35,7 @@ import app.mydart.training.data.Profile
 import app.mydart.training.ui.screens.SetupScreen
 import app.mydart.training.AppSection
 import app.mydart.training.R
+import app.mydart.training.ui.screens.GameSessionScreen
 import app.mydart.training.ui.screens.HomeScreen
 import app.mydart.training.ui.screens.PlaceholderScreen
 import app.mydart.training.ui.screens.ProfileScreen
@@ -86,6 +87,18 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
     var selected by rememberSaveable { mutableStateOf(AppSection.Start) }
     var showTestVisit by rememberSaveable { mutableStateOf(false) }
 
+    val catalogViewModel: TrainingCatalogViewModel = viewModel(factory = TrainingCatalogViewModel.Factory)
+    val catalog by catalogViewModel.state.collectAsStateWithLifecycle()
+    val sessionViewModel: TrainingSessionViewModel = viewModel(factory = TrainingSessionViewModel.Factory)
+    val session by sessionViewModel.state.collectAsStateWithLifecycle()
+
+    // Eine Übung von der Startseite aus öffnen wechselt mit in den Trainingsbereich.
+    val openGame: (String) -> Unit = { gameId ->
+        sessionViewModel.open(gameId)
+        showTestVisit = false
+        selected = AppSection.Training
+    }
+
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = CardSurface) {
@@ -95,6 +108,8 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
                         onClick = {
                             selected = section
                             // Ein Wechsel in einen anderen Bereich schließt die Testaufnahme.
+                            // Eine laufende Einheit bleibt offen: Sie wird gespeichert, und der
+                            // Trainingsbereich zeigt sie beim Zurückkommen unverändert.
                             showTestVisit = false
                         },
                         icon = { Icon(section.icon(), contentDescription = null) },
@@ -121,13 +136,32 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
         ) {
             Box(modifier = Modifier.widthIn(max = MaxContentWidth)) {
                 when (selected) {
-                    AppSection.Start -> HomeScreen(profile.nickname, onOpenTraining = { selected = AppSection.Training })
-                    AppSection.Training ->
-                        if (showTestVisit) {
-                            TestVisitScreen(layoutHand = profile.layoutHand, onBack = { showTestVisit = false })
-                        } else {
-                            TrainingScreen(onOpenTestVisit = { showTestVisit = true })
+                    AppSection.Start -> HomeScreen(
+                        nickname = profile.nickname,
+                        state = catalog,
+                        onOpenTraining = { selected = AppSection.Training },
+                        onOpenGame = openGame,
+                    )
+                    AppSection.Training -> {
+                        val current = session
+                        when {
+                            showTestVisit ->
+                                TestVisitScreen(layoutHand = profile.layoutHand, onBack = { showTestVisit = false })
+                            current != null -> GameSessionScreen(
+                                state = current,
+                                viewModel = sessionViewModel,
+                                onClose = sessionViewModel::close,
+                            )
+                            else -> TrainingScreen(
+                                state = catalog,
+                                onOpenGame = openGame,
+                                onResume = sessionViewModel::resumeSession,
+                                onEndRunning = catalogViewModel::endRunning,
+                                onToggleFavorite = catalogViewModel::toggleFavorite,
+                                onOpenTestVisit = { showTestVisit = true },
+                            )
                         }
+                    }
                     AppSection.Match -> PlaceholderScreen(
                         title = R.string.nav_match,
                         description = R.string.placeholder_match,
