@@ -30,8 +30,35 @@
     <string name="language_system">System</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
-    <string name="profile_data_title">Profile and settings</string>
-    <string name="profile_data_text">Nickname, throwing hand and further settings are not available yet.</string>
+    <string name="profile_nickname_label">Nickname</string>
+    <string name="error_nickname_empty">Please enter a name.</string>
+    <string name="error_nickname_too_long">Too long (at most %1$d characters).</string>
+    <string name="profile_throwing_hand_title">Throwing hand</string>
+    <string name="hand_left">Left</string>
+    <string name="hand_right">Right</string>
+    <string name="profile_level_title">Starting level</string>
+    <string name="profile_level_text">Your own estimate. It is only a starting point, measured results will refine it later.</string>
+    <string name="level_beginner">Beginner</string>
+    <string name="level_intermediate">Advanced</string>
+    <string name="level_experienced">Experienced</string>
+    <string name="profile_training_title">Training settings</string>
+    <string name="badge_effect_later">Saved already, takes effect with later features</string>
+    <string name="profile_layout_title">Key layout</string>
+    <string name="profile_layout_text">Side of the input keys.</string>
+    <string name="profile_doubles_title">Preferred doubles</string>
+    <string name="double_bull">Bull</string>
+    <string name="profile_finish_help_title">Finish help</string>
+    <string name="profile_finish_help_text">Show checkout suggestions where allowed.</string>
+    <string name="profile_concentration_title">Concentration mode</string>
+    <string name="profile_concentration_text">Hide comparisons and performance statistics while playing.</string>
+    <string name="profile_countdown_title">Countdown sound</string>
+    <string name="profile_countdown_text">Beeps in the last ten seconds of a timed game.</string>
+
+    <string name="setup_title">Welcome</string>
+    <string name="setup_intro">A few quick questions. You can change everything later in your profile.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_skip">Set up later</string>
+    <string name="home_greeting">Hello, %1$s</string>
     <string name="profile_about_title">About this app</string>
     <string name="profile_about_version">Version %1$s</string>
 </resources>

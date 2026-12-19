@@ -29,8 +29,35 @@
     <string name="language_system">System</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
-    <string name="profile_data_title">Profil und Einstellungen</string>
-    <string name="profile_data_text">Spitzname, Wurfhand und weitere Einstellungen gibt es noch nicht.</string>
+    <string name="profile_nickname_label">Spitzname</string>
+    <string name="error_nickname_empty">Bitte gib einen Namen ein.</string>
+    <string name="error_nickname_too_long">Zu lang (höchstens %1$d Zeichen).</string>
+    <string name="profile_throwing_hand_title">Wurfhand</string>
+    <string name="hand_left">Links</string>
+    <string name="hand_right">Rechts</string>
+    <string name="profile_level_title">Startniveau</string>
+    <string name="profile_level_text">Deine eigene Einschätzung. Sie ist nur ein Startpunkt, gemessene Ergebnisse verfeinern sie später.</string>
+    <string name="level_beginner">Einsteiger</string>
+    <string name="level_intermediate">Fortgeschritten</string>
+    <string name="level_experienced">Erfahren</string>
+    <string name="profile_training_title">Trainingseinstellungen</string>
+    <string name="badge_effect_later">Wird schon gespeichert, wirkt mit späteren Funktionen</string>
+    <string name="profile_layout_title">Tastenlayout</string>
+    <string name="profile_layout_text">Seite der Eingabetasten.</string>
+    <string name="profile_doubles_title">Bevorzugte Doppel</string>
+    <string name="double_bull">Bull</string>
+    <string name="profile_finish_help_title">Finishhilfe</string>
+    <string name="profile_finish_help_text">Checkout-Vorschläge zeigen, wo sie erlaubt sind.</string>
+    <string name="profile_concentration_title">Konzentrationsmodus</string>
+    <string name="profile_concentration_text">Vergleiche und Leistungsstatistik beim Spielen ausblenden.</string>
+    <string name="profile_countdown_title">Countdown-Ton</string>
+    <string name="profile_countdown_text">Signalton in den letzten zehn Sekunden eines Zeitspiels.</string>
+
+    <string name="setup_title">Willkommen</string>
+    <string name="setup_intro">Ein paar kurze Fragen. Alles lässt sich später im Profil ändern.</string>
+    <string name="setup_continue">Weiter</string>
+    <string name="setup_skip">Später einrichten</string>
+    <string name="home_greeting">Hallo, %1$s</string>
     <string name="profile_about_title">Über diese App</string>
     <string name="profile_about_version">Version %1$s</string>
 </resources>

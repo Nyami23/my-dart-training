@@ -3,6 +3,7 @@ package app.mydart.training.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -26,6 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.mydart.training.data.Profile
+import app.mydart.training.ui.screens.SetupScreen
 import app.mydart.training.AppSection
 import app.mydart.training.R
 import app.mydart.training.ui.screens.HomeScreen
@@ -41,7 +46,25 @@ private val MaxContentWidth = 720.dp
 
 /** Wurzel der App: untere Navigation mit fünf Bereichen und der jeweils gewählte Inhalt. */
 @Composable
-fun MyDartApp() {
+fun MyDartApp(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    when (val current = state) {
+        // Kurzer Moment beim Start, in dem die Datenbank gelesen wird: nichts zeigen statt Flackern.
+        ProfileUiState.Loading -> Box(Modifier.fillMaxSize())
+        ProfileUiState.NeedsSetup -> Box(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(modifier = Modifier.widthIn(max = MaxContentWidth)) {
+                SetupScreen(onComplete = viewModel::completeSetup, onSkip = viewModel::skipSetup)
+            }
+        }
+        is ProfileUiState.Ready -> MainContent(current.profile, viewModel)
+    }
+}
+
+@Composable
+private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
     // rememberSaveable: Bereich bleibt bei Drehen, Größenänderung und Sprachwechsel erhalten.
     var selected by rememberSaveable { mutableStateOf(AppSection.Start) }
 
@@ -76,7 +99,7 @@ fun MyDartApp() {
         ) {
             Box(modifier = Modifier.widthIn(max = MaxContentWidth)) {
                 when (selected) {
-                    AppSection.Start -> HomeScreen(onOpenTraining = { selected = AppSection.Training })
+                    AppSection.Start -> HomeScreen(profile.nickname, onOpenTraining = { selected = AppSection.Training })
                     AppSection.Training -> PlaceholderScreen(
                         title = R.string.nav_training,
                         description = R.string.placeholder_training,
@@ -92,7 +115,7 @@ fun MyDartApp() {
                         description = R.string.placeholder_statistics,
                         plannedVersion = "0.7.0",
                     )
-                    AppSection.Profile -> ProfileScreen()
+                    AppSection.Profile -> ProfileScreen(profile, viewModel)
                 }
             }
         }
