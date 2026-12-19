@@ -60,4 +60,41 @@
     <string name="home_greeting">Hallo, %1$s</string>
     <string name="profile_about_title">Über diese App</string>
     <string name="profile_about_version">Version %1$s</string>
+
+    <!-- Training: Testaufnahme (0.3.0) -->
+    <string name="training_test_title">Testaufnahme</string>
+    <string name="training_test_text">Eingabe ausprobieren: eine Aufnahme erfassen, einzelne Darts ersetzen und zurücknehmen. Es wird noch nichts gespeichert.</string>
+    <string name="training_test_open">Testaufnahme öffnen</string>
+    <string name="test_title">Testaufnahme</string>
+    <string name="test_back">Zurück</string>
+    <string name="test_rest">Rest</string>
+    <string name="test_rule_double_out">Double Out</string>
+    <string name="test_rule_single_out">Single Out</string>
+    <string name="test_restart">Neu starten</string>
+    <string name="test_mode_darts">Einzeldarts</string>
+    <string name="test_mode_total">Gesamtscore</string>
+    <string name="test_double">Double</string>
+    <string name="test_triple">Triple</string>
+    <string name="test_miss">Miss</string>
+    <string name="test_bust">Bust</string>
+    <string name="test_undo">Zurücknehmen</string>
+    <string name="test_delete">Lösch.</string>
+    <string name="test_confirm">OK</string>
+    <string name="test_book_now">Jetzt buchen</string>
+    <string name="test_draft_sum">Aufnahme: %1$d</string>
+    <string name="test_replace_hint">Zum Ersetzen eine Taste tippen.</string>
+    <string name="test_booking_hint">Wird gleich automatisch gebucht. Dart antippen zum Ersetzen.</string>
+    <string name="test_outcome_bust">Bust, Rest bleibt %1$d</string>
+    <string name="test_outcome_checkout">Checkout!</string>
+    <string name="test_history_title">Letzte Aufnahmen</string>
+    <string name="test_history_empty">Noch keine Aufnahmen.</string>
+    <string name="test_history_total">Gesamtscore</string>
+    <string name="test_history_normal">%1$d Punkte, Rest %2$d</string>
+    <string name="test_history_bust">Bust, Rest %1$d</string>
+    <string name="test_history_checkout">%1$d Punkte, Checkout</string>
+    <string name="test_error_not_reachable">Diese Summe lässt sich mit drei Darts nicht werfen.</string>
+    <string name="test_error_exceeds_rest">Das ist mehr als der Rest. Nimm die Bust-Taste.</string>
+    <string name="test_error_leaves_one">Damit bliebe Rest 1, der sich mit Double Out nicht beenden lässt. Nimm die Bust-Taste.</string>
+    <string name="test_error_cannot_finish">Dieser Rest lässt sich mit drei Darts nicht auschecken, deshalb kann der Score kein Checkout sein.</string>
+    <string name="test_error_bust_not_possible">Mit den restlichen Darts ist kein Bust möglich.</string>
 </resources>
