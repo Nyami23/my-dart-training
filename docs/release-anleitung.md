@@ -40,6 +40,11 @@ git push origin v0.1.0
 ```
 3. Unter "Actions" läuft der Workflow "Release". Danach liegt die APK `MyDartTraining-v0.1.0.apk` auf der Seite "Releases" des Repos.
 
+## Vor dem Tag: Release-APK einmal starten
+Der Release-Build ist anders gebaut als die Debug-Version. In Version 0.3.0 stürzte die App nur im Release beim Start ab, obwohl alle Tests grün waren und die Debug-Version lief (siehe `docs/architecture.md`, "Release-Build ohne Code-Optimierung").
+
+Deshalb vor jedem Tag einmal die Release-APK bauen, installieren und starten. Unit-Tests und der Debug-Build finden solche Fehler nicht.
+
 ## Installation auf dem Handy
 APK auf das Handy laden und öffnen. Android fragt einmalig, ob der Quelle (Browser oder Dateien) die Installation erlaubt ist. Neuere Versionen lassen sich über die alte installieren, solange derselbe Schlüssel verwendet wurde.
 
