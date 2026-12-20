@@ -1,4 +1,4 @@
-﻿package app.mydart.training.ui
+package app.mydart.training.ui
 
 import app.mydart.training.data.SessionStatus
 import app.mydart.training.logic.game.GameClock
@@ -23,7 +23,7 @@ import org.junit.Test
  * Ablauf einer Trainingseinheit: Info, Spielen, Pause, Ergebnis und Fortsetzen nach einer
  * Unterbrechung (docs/ACCEPTANCE_TESTS.md, T14 und T16).
  *
- * Gespielt wird A2 mit verkÃ¼rzter LÃ¤nge, damit eine Einheit in wenigen Aufnahmen endet.
+ * Gespielt wird A2 mit verkürzter Länge, damit eine Einheit in wenigen Aufnahmen endet.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrainingSessionViewModelTest {
@@ -44,7 +44,7 @@ class TrainingSessionViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         repository = FakeTrainingRepository()
         clock = TestClock()
-        // Ohne Wartezeit bucht jede vollstÃ¤ndige Aufnahme sofort; das Warten selbst prÃ¼ft
+        // Ohne Wartezeit bucht jede vollständige Aufnahme sofort; das Warten selbst prüft
         // der eigene Test weiter unten.
         viewModel = TrainingSessionViewModel(repository, clock, bookingDelayMillis = 0)
     }
@@ -52,7 +52,7 @@ class TrainingSessionViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    /** Ã–ffnet A2 mit sechs Darts, also zwei vollen Aufnahmen. */
+    /** Öffnet A2 mit sechs Darts, also zwei vollen Aufnahmen. */
     private fun openShortGame() {
         viewModel.open("A2")
         viewModel.setPlannedDarts(6)
@@ -89,7 +89,7 @@ class TrainingSessionViewModelTest {
         val session = repository.sessions.value.single()
         assertEquals("A2", session.gameId)
         assertEquals(SessionStatus.Running, session.status)
-        // Der Zufalls-Startwert gehÃ¶rt zur Regelkopie, damit ein Fortsetzen dieselbe Folge trifft.
+        // Der Zufalls-Startwert gehört zur Regelkopie, damit ein Fortsetzen dieselbe Folge trifft.
         assertNotNull(session.settings.extra(GameExtras.SEED_KEY))
     }
 
@@ -178,7 +178,7 @@ class TrainingSessionViewModelTest {
 
         assertEquals(SessionPhase.Result, state.phase)
         assertEquals(3, state.resultValue)
-        // Nur gespielte Zeit zÃ¤hlt; sie wird beim Beenden festgehalten.
+        // Nur gespielte Zeit zählt; sie wird beim Beenden festgehalten.
         assertEquals(60_000, state.playedMillis)
 
         val session = repository.sessions.value.single()
@@ -209,7 +209,7 @@ class TrainingSessionViewModelTest {
         assertEquals(SessionPhase.Paused, state.phase)
         assertEquals(5_000, state.playedMillis)
 
-        // Zeit in der Pause zÃ¤hlt nicht mit.
+        // Zeit in der Pause zählt nicht mit.
         clock.now += 100_000
         viewModel.continuePlaying()
         clock.now += 1_000
@@ -304,4 +304,3 @@ class TrainingSessionViewModelTest {
         assertEquals(19, repository.sessions.value.single().settings.target)
     }
 }
-
