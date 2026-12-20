@@ -33,6 +33,8 @@ data class GameEntry(
     val defaultSettings: GameSettings = GameSettings(),
     /** Null, solange die Übung noch kein Regelmodul hat. */
     val factory: GameFactory<*>? = null,
+    /** Ob ein niedrigerer Endwert besser ist, etwa Dartzahl bei A6. Sonst gilt: höher ist besser. */
+    val lowerIsBetter: Boolean = false,
 ) {
     val playable: Boolean get() = factory != null
 }
@@ -50,11 +52,32 @@ object GameCatalog {
         targetPractice("A2", "100 Darts at 20", 20),
         targetPractice("A3", "100 Darts at 19", 19),
         targetPractice("A4", "100 Darts at 18", 18),
-        GameEntry("A5", "Highscore", SkillGroup.Scoring, GameSettings(plannedVisits = 33)),
-        GameEntry("A6", "3001 Scoring", SkillGroup.Scoring, GameSettings(startRest = 3001, finishRule = "DoubleOut")),
-        GameEntry("A10", "Scoring Switch", SkillGroup.Scoring),
-        GameEntry("A11", "First 9", SkillGroup.Scoring, GameSettings(startRest = 501, plannedVisits = 30)),
-        GameEntry("A12", "Konstanz", SkillGroup.Scoring, GameSettings(plannedVisits = 30)),
+        GameEntry(
+            "A5", "Highscore", SkillGroup.Scoring,
+            GameSettings(plannedVisits = HighscoreGame.DEFAULT_VISITS),
+            factory = GameFactory { HighscoreGame() },
+        ),
+        GameEntry(
+            "A6", "3001 Scoring", SkillGroup.Scoring,
+            GameSettings(startRest = X01CountdownGame.DEFAULT_START_REST, finishRule = "DoubleOut"),
+            factory = GameFactory { X01CountdownGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "A10", "Scoring Switch", SkillGroup.Scoring,
+            GameSettings(plannedDarts = ScoringSwitchGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { ScoringSwitchGame() },
+        ),
+        GameEntry(
+            "A11", "First 9", SkillGroup.Scoring,
+            GameSettings(startRest = FirstNineGame.DEFAULT_START_REST, plannedVisits = FirstNineGame.DEFAULT_PLANNED_VISITS, finishRule = "DoubleOut"),
+            factory = GameFactory { FirstNineGame() },
+        ),
+        GameEntry(
+            "A12", "Konstanz", SkillGroup.Scoring,
+            GameSettings(plannedVisits = ConsistencyGame.DEFAULT_VISITS, target = ConsistencyGame.DEFAULT_TARGET),
+            factory = GameFactory { ConsistencyGame() },
+        ),
 
         GameEntry("B1", "Around the Clock", SkillGroup.Singles),
         GameEntry("B3", "Big Singles", SkillGroup.Singles),

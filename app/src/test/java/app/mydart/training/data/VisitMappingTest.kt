@@ -69,6 +69,17 @@ class VisitMappingTest {
     }
 
     @Test
+    fun `a bust comes back as a bust, not as a zero total`() {
+        val row = VisitMapping.toRow(
+            RecordedVisit(value = 0, dartsThrown = 2, dartsCounted = 2, bust = true),
+            sessionId = 1,
+            position = 0,
+            inputKind = InputKind.TotalScore,
+        )
+        assertEquals(VisitInput.Bust(2), VisitMapping.toInput(row, emptyList()))
+    }
+
+    @Test
     fun `known fields come back as fields`() {
         val recorded = RecordedVisit(
             value = 60,

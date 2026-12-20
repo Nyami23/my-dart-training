@@ -10,13 +10,18 @@ import app.mydart.training.data.SessionStatus
 import app.mydart.training.data.TrainingRepository
 import app.mydart.training.data.TrainingSession
 import app.mydart.training.data.VisitMapping
+import app.mydart.training.logic.DartField
+import app.mydart.training.logic.RejectReason
+import app.mydart.training.logic.ScoreRules
 import app.mydart.training.logic.game.GameCatalog
 import app.mydart.training.logic.game.GameClock
 import app.mydart.training.logic.game.GameEntry
+import app.mydart.training.logic.game.GameExtras
 import app.mydart.training.logic.game.GameProgress
 import app.mydart.training.logic.game.GameRunner
 import app.mydart.training.logic.game.GameSettings
 import app.mydart.training.logic.game.HitCategory
+import app.mydart.training.logic.game.InputKind
 import app.mydart.training.logic.game.VisitInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +40,15 @@ import kotlin.random.Random
  */
 enum class SessionPhase { Info, Playing, Paused, Result }
 
+/**
+ * Nach einem Gesamtscore, der die Aufnahme beendet (Checkout) oder als Bust gemeldet wird, fragt
+ * die Oberfläche die tatsächliche Dartzahl ab, bevor gebucht wird (docs/TRAINING_GAMES.md, A6).
+ */
+sealed interface PendingDartCount {
+    data class Checkout(val total: Int) : PendingDartCount
+    data object Bust : PendingDartCount
+}
+
 /** Alles, was der Spielbildschirm anzeigt. */
 data class TrainingSessionUiState(
     val entry: GameEntry,
@@ -46,7 +60,21 @@ data class TrainingSessionUiState(
     val draft: List<HitCategory?> = emptyList(),
     /** Zu ersetzender Dart (Index in [draft]) oder null. */
     val selectedSlot: Int? = null,
+    /** Eingegebene Ziffern bei [InputKind.TotalScore], noch nicht bestätigt. */
+    val totalDraft: String = "",
+    val totalError: RejectReason? = null,
+    /** Gesetzt, solange die Dartzahl zu einem Checkout oder Bust noch fehlt. */
+    val pendingDartCount: PendingDartCount? = null,
+    /** Felder der laufenden Aufnahme bei [InputKind.FieldPerDart]. Null heißt: noch offen. */
+    val fieldDraft: List<DartField?> = emptyList(),
+    /** Zu ersetzendes Feld (Index in [fieldDraft]) oder null. */
+    val selectedFieldSlot: Int? = null,
     val progress: GameProgress = GameProgress(0, 0, null),
+    /** Maßeinheit des Ergebnisses, etwa "points" oder "darts" (siehe [InputKind]-Regelmodule). */
+    val resultUnit: String? = null,
+    /** Ob ein niedrigerer Endwert besser ist, etwa Dartzahl bei A6. */
+    val lowerIsBetter: Boolean = false,
+    val supportsBust: Boolean = false,
     /** Nummer der laufenden Aufnahme, ab 1 für die Anzeige. */
     val visitNumber: Int = 1,
     val canUndo: Boolean = false,
@@ -63,7 +91,14 @@ data class TrainingSessionUiState(
     /** Die gebuchten Aufnahmen als Einordnungen, für die Fehlerverteilung im Ergebnis. */
     val bookedCategories: List<List<HitCategory>> = emptyList(),
 ) {
+    val inputKind: InputKind? get() = entry.factory?.inputKind
     val draftComplete: Boolean get() = draft.isNotEmpty() && draft.none { it == null }
+    val fieldDraftComplete: Boolean get() = fieldDraft.isNotEmpty() && fieldDraft.none { it == null }
+
+    /** Ob gerade etwas eingegeben ist, das "Zurücknehmen" zuerst verwerfen würde. */
+    val hasOpenDraft: Boolean
+        get() = draft.any { it != null } || fieldDraft.any { it != null } ||
+            totalDraft.isNotEmpty() || pendingDartCount != null
 
     /** Wie oft jede Einordnung vorkam, über die ganze Einheit. */
     fun categoryCounts(): Map<HitCategory, Int> =
@@ -108,7 +143,7 @@ class TrainingSessionViewModel(
         sessionId = null
         segmentStart = null
         _state.value = TrainingSessionUiState(entry = entry, settings = entry.defaultSettings)
-        loadRecord(gameId)
+        loadRecord(entry)
     }
 
     /** Zurück zur Übungsinfo, um dieselbe Übung noch einmal zu spielen. */
@@ -121,7 +156,7 @@ class TrainingSessionViewModel(
         segmentStart = null
         // Der Zufalls-Startwert gehört zur alten Einheit und wird beim Start neu gesetzt.
         _state.value = TrainingSessionUiState(entry = entry, settings = settings.copy(extras = ""))
-        loadRecord(entry.id)
+        loadRecord(entry)
     }
 
     fun setTarget(target: Int) = change { it.copy(settings = it.settings.copy(target = target)) }
@@ -135,7 +170,7 @@ class TrainingSessionViewModel(
         // Der Startwert des Zufalls gehört zur Regelkopie: Nur so lässt sich eine unterbrochene
         // Einheit mit derselben Zielfolge fortsetzen (docs/TRAINING_GAMES.md, A10 und D5).
         val seed = clock.nowMillis()
-        val settings = current.settings.withExtra(SEED_KEY, seed.toString())
+        val settings = current.settings.withExtra(GameExtras.SEED_KEY, seed.toString())
         val started = clock.nowMillis()
         runner = factory.start(settings, Random(seed))
         _state.value = current.copy(settings = settings, phase = SessionPhase.Playing)
@@ -164,7 +199,7 @@ class TrainingSessionViewModel(
             val entry = GameCatalog.find(session.gameId) ?: return@launch
             val factory = entry.factory ?: return@launch
             val inputs = repository.recordedInputs(id)
-            val seed = session.settings.extra(SEED_KEY)?.toLongOrNull() ?: session.startedAt
+            val seed = session.settings.extra(GameExtras.SEED_KEY)?.toLongOrNull() ?: session.startedAt
             cancelBooking()
             runner = factory.resume(session.settings, Random(seed), inputs)
             sessionId = id
@@ -177,7 +212,7 @@ class TrainingSessionViewModel(
                 resumed = true,
                 bookedCategories = inputs.filterIsInstance<VisitInput.Categories>().map { it.values },
             )
-            loadRecord(session.gameId)
+            loadRecord(entry)
             refresh()
         }
     }
@@ -207,10 +242,101 @@ class TrainingSessionViewModel(
         scheduleBookingIfComplete()
     }
 
+    // --- Gesamtscore-Eingabe (A5, A6, A11, A12) --------------------------------------------------
+
+    fun typeDigit(digit: Int) {
+        require(digit in 0..9) { "Ziffer 0–9 erwartet: $digit" }
+        cancelBooking()
+        change { current ->
+            if (current.pendingDartCount != null) return@change current
+            // Führende Nullen würden "05" ergeben: Eine 0 am Anfang wird durch die nächste Ziffer ersetzt.
+            val base = if (current.totalDraft == "0") "" else current.totalDraft
+            if (base.length >= MAX_TOTAL_DIGITS) current else current.copy(totalDraft = base + digit, totalError = null)
+        }
+    }
+
+    fun deleteDigit() = change { it.copy(totalDraft = it.totalDraft.dropLast(1), totalError = null) }
+
+    /**
+     * Bestätigt den Gesamtscore. Beendet er die Aufnahme mit Checkout, fragt die Oberfläche erst
+     * die tatsächliche Dartzahl ab, bevor gebucht wird (docs/TRAINING_GAMES.md, A6).
+     */
+    fun confirmTotal() {
+        cancelBooking()
+        val active = runner ?: return
+        val total = _state.value?.totalDraft?.toIntOrNull()
+        if (total == null) {
+            change { it.copy(totalError = RejectReason.NotReachable) }
+            return
+        }
+        val reason = active.validateTotal(total)
+        if (reason != null) {
+            change { it.copy(totalError = reason) }
+            return
+        }
+        if (active.totalFinishesWithCheckout(total)) {
+            change { it.copy(pendingDartCount = PendingDartCount.Checkout(total), totalError = null) }
+        } else {
+            bookTotal(total, ScoreRules.DARTS_PER_VISIT)
+        }
+    }
+
+    /** Bust-Taste: meldet die laufende Aufnahme ausdrücklich als überworfen. */
+    fun pressBust() {
+        cancelBooking()
+        val active = runner ?: return
+        if (!active.supportsBust) return
+        change { it.copy(pendingDartCount = PendingDartCount.Bust, totalError = null) }
+    }
+
+    /** Wählt die tatsächliche Dartzahl für den vorgemerkten Checkout oder Bust und bucht. */
+    fun pickDartCount(darts: Int) {
+        when (val pending = _state.value?.pendingDartCount ?: return) {
+            is PendingDartCount.Checkout -> bookTotal(pending.total, darts)
+            PendingDartCount.Bust -> bookBust(darts)
+        }
+    }
+
+    fun dismissDartCount() = change { it.copy(pendingDartCount = null) }
+
+    // --- Feld-pro-Dart-Eingabe (A10) --------------------------------------------------------------
+
+    /** Tippt man ein Feld an, wird die nächste Eingabe dessen Ersatz. Nochmal tippen hebt auf. */
+    fun selectFieldSlot(index: Int) {
+        cancelBooking()
+        change { current ->
+            if (index !in current.fieldDraft.indices) return@change current
+            current.copy(selectedFieldSlot = if (current.selectedFieldSlot == index) null else index)
+        }
+        scheduleFieldBookingIfComplete()
+    }
+
+    /** Trägt den Ring (oder Fehlwurf) für das aktuell vorgegebene Ziel ein. */
+    fun pressRing(multiplier: Int) {
+        cancelBooking()
+        change { current ->
+            if (current.phase != SessionPhase.Playing) return@change current
+            val slot = current.selectedFieldSlot ?: current.fieldDraft.indexOfFirst { it == null }
+            if (slot !in current.fieldDraft.indices) return@change current
+            val targetSegment = current.targets.getOrNull(slot)?.toIntOrNull()
+            val field = if (multiplier == 0 || targetSegment == null) {
+                DartField.MISS
+            } else {
+                DartField(targetSegment, multiplier)
+            }
+            val fieldDraft = current.fieldDraft.toMutableList().also { it[slot] = field }
+            current.copy(fieldDraft = fieldDraft, selectedFieldSlot = null)
+        }
+        scheduleFieldBookingIfComplete()
+    }
+
     /** Bucht sofort, ohne die Korrekturzeit abzuwarten. */
     fun bookNow() {
         cancelBooking()
-        book()
+        when (_state.value?.inputKind) {
+            InputKind.FieldPerDart -> bookFields()
+            else -> book()
+        }
     }
 
     /**
@@ -222,6 +348,14 @@ class TrainingSessionViewModel(
         val current = _state.value ?: return
         if (current.draft.any { it != null }) {
             change { it.copy(draft = it.draft.map { _ -> null }, selectedSlot = null) }
+            return
+        }
+        if (current.fieldDraft.any { it != null }) {
+            change { it.copy(fieldDraft = it.fieldDraft.map { _ -> null }, selectedFieldSlot = null) }
+            return
+        }
+        if (current.pendingDartCount != null || current.totalDraft.isNotEmpty()) {
+            change { it.copy(pendingDartCount = null, totalDraft = "", totalError = null) }
             return
         }
         val active = runner ?: return
@@ -308,6 +442,17 @@ class TrainingSessionViewModel(
         }
     }
 
+    private fun scheduleFieldBookingIfComplete() {
+        cancelBooking()
+        val current = _state.value ?: return
+        if (current.selectedFieldSlot != null || !current.fieldDraftComplete) return
+        change { it.copy(bookingPending = true) }
+        bookingJob = viewModelScope.launch {
+            delay(bookingDelayMillis)
+            bookFields()
+        }
+    }
+
     private fun cancelBooking() {
         bookingJob?.cancel()
         bookingJob = null
@@ -321,9 +466,31 @@ class TrainingSessionViewModel(
         val active = runner ?: return
         if (!current.draftComplete) return
         val categories = current.draft.filterNotNull()
-        val position = active.visitCount
-        val visit = active.apply(VisitInput.Categories(categories))
+        persistVisit(active, VisitInput.Categories(categories))
         change { it.copy(bookedCategories = it.bookedCategories + listOf(categories)) }
+    }
+
+    private fun bookTotal(total: Int, darts: Int) {
+        val active = runner ?: return
+        persistVisit(active, VisitInput.Total(total, darts))
+    }
+
+    private fun bookBust(darts: Int) {
+        val active = runner ?: return
+        persistVisit(active, VisitInput.Bust(darts))
+    }
+
+    private fun bookFields() {
+        val current = _state.value ?: return
+        val active = runner ?: return
+        if (!current.fieldDraftComplete) return
+        persistVisit(active, VisitInput.Fields(current.fieldDraft))
+    }
+
+    /** Wertet eine Eingabe aus, speichert die Aufnahme und aktualisiert die Oberfläche. */
+    private fun persistVisit(active: GameRunner<*>, input: VisitInput) {
+        val position = active.visitCount
+        val visit = active.apply(input)
         val id = sessionId
         if (id != null) {
             viewModelScope.launch {
@@ -390,9 +557,17 @@ class TrainingSessionViewModel(
             current.copy(
                 targets = active.targets,
                 categoryOptions = active.categoryOptions,
-                draft = List(darts) { null },
+                draft = if (active.inputKind == InputKind.CategoryPerDart) List(darts) { null } else emptyList(),
                 selectedSlot = null,
+                totalDraft = "",
+                totalError = null,
+                pendingDartCount = null,
+                fieldDraft = if (active.inputKind == InputKind.FieldPerDart) List(darts) { null } else emptyList(),
+                selectedFieldSlot = null,
                 progress = active.progress,
+                resultUnit = active.resultUnit,
+                lowerIsBetter = active.lowerIsBetter,
+                supportsBust = active.supportsBust,
                 visitNumber = active.visitCount + 1,
                 canUndo = active.canUndo,
                 bookingPending = false,
@@ -400,10 +575,10 @@ class TrainingSessionViewModel(
         }
     }
 
-    private fun loadRecord(gameId: String) {
+    private fun loadRecord(entry: GameEntry) {
         viewModelScope.launch {
-            val best = repository.bestResult(gameId)
-            _state.update { if (it?.entry?.id == gameId) it.copy(record = best) else it }
+            val best = repository.bestResult(entry.id, entry.lowerIsBetter)
+            _state.update { if (it?.entry?.id == entry.id) it.copy(record = best) else it }
         }
     }
 
@@ -412,11 +587,11 @@ class TrainingSessionViewModel(
     }
 
     companion object {
-        /** Schlüssel des Zufalls-Startwerts in [GameSettings.extras]. */
-        const val SEED_KEY = "seed"
-
         /** Vorschlag aus docs/UI_UX.md: drei Sekunden ohne blockierenden Dialog. */
         const val BOOKING_DELAY_MILLIS = 3_000L
+
+        /** 180 ist der höchste Gesamtscore einer Aufnahme, drei Ziffern reichen damit immer. */
+        private const val MAX_TOTAL_DIGITS = 3
 
         val Factory = viewModelFactory {
             initializer {

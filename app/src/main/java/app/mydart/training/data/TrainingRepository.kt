@@ -11,7 +11,8 @@ interface TrainingRepository {
     /** Die zuletzt begonnene Einheit, die noch läuft. Null, wenn keine offen ist. */
     val runningSession: Flow<TrainingSession?>
 
-    val records: Flow<List<GameRecord>>
+    /** Alle abgeschlossenen Einheiten mit Ergebnis, roh: Die Richtung je Übung kennt die UI-Schicht. */
+    val finishedSessions: Flow<List<TrainingSession>>
 
     val favorites: Flow<List<GameFavorite>>
 
@@ -32,7 +33,8 @@ interface TrainingRepository {
 
     suspend fun updateSession(session: TrainingSession)
 
-    suspend fun bestResult(gameId: String): Int?
+    /** [lowerIsBetter] entscheidet, ob der niedrigste oder höchste Wert der Rekord ist (A6). */
+    suspend fun bestResult(gameId: String, lowerIsBetter: Boolean): Int?
 
     suspend fun setFavorite(gameId: String, favorite: Boolean, now: Long)
 }
@@ -40,7 +42,7 @@ interface TrainingRepository {
 class RoomTrainingRepository(private val dao: TrainingDao) : TrainingRepository {
     override val runningSession: Flow<TrainingSession?> = dao.observeRunning()
 
-    override val records: Flow<List<GameRecord>> = dao.observeRecords()
+    override val finishedSessions: Flow<List<TrainingSession>> = dao.observeFinishedSessions()
 
     override val favorites: Flow<List<GameFavorite>> = dao.observeFavorites()
 
@@ -69,7 +71,8 @@ class RoomTrainingRepository(private val dao: TrainingDao) : TrainingRepository 
 
     override suspend fun updateSession(session: TrainingSession) = dao.updateSession(session)
 
-    override suspend fun bestResult(gameId: String): Int? = dao.bestResult(gameId)
+    override suspend fun bestResult(gameId: String, lowerIsBetter: Boolean): Int? =
+        if (lowerIsBetter) dao.bestResultMin(gameId) else dao.bestResultMax(gameId)
 
     override suspend fun setFavorite(gameId: String, favorite: Boolean, now: Long) {
         if (favorite) {

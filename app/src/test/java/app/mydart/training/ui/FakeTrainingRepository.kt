@@ -1,7 +1,6 @@
 package app.mydart.training.ui
 
 import app.mydart.training.data.GameFavorite
-import app.mydart.training.data.GameRecord
 import app.mydart.training.data.SessionStatus
 import app.mydart.training.data.TrainingRepository
 import app.mydart.training.data.TrainingSession
@@ -30,13 +29,8 @@ class FakeTrainingRepository : TrainingRepository {
     override val runningSession: Flow<TrainingSession?> =
         sessions.map { list -> list.lastOrNull { it.status == SessionStatus.Running } }
 
-    override val records: Flow<List<GameRecord>> = sessions.map { list ->
+    override val finishedSessions: Flow<List<TrainingSession>> = sessions.map { list ->
         list.filter { it.status == SessionStatus.Finished && it.resultValue != null }
-            .groupBy { it.gameId }
-            .map { (gameId, played) ->
-                val best = played.maxBy { it.resultValue!! }
-                GameRecord(gameId, best.resultValue!!, best.finishedAt ?: 0, best.resultUnit)
-            }
     }
 
     override val favorites: Flow<List<GameFavorite>> = favoriteRows
@@ -74,10 +68,10 @@ class FakeTrainingRepository : TrainingRepository {
         sessions.value = sessions.value.map { if (it.id == session.id) session else it }
     }
 
-    override suspend fun bestResult(gameId: String): Int? = sessions.value
+    override suspend fun bestResult(gameId: String, lowerIsBetter: Boolean): Int? = sessions.value
         .filter { it.gameId == gameId && it.status == SessionStatus.Finished }
         .mapNotNull { it.resultValue }
-        .maxOrNull()
+        .let { if (lowerIsBetter) it.minOrNull() else it.maxOrNull() }
 
     override suspend fun setFavorite(gameId: String, favorite: Boolean, now: Long) {
         favoriteRows.value = if (favorite) {

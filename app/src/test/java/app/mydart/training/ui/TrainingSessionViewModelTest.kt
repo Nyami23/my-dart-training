@@ -2,6 +2,7 @@ package app.mydart.training.ui
 
 import app.mydart.training.data.SessionStatus
 import app.mydart.training.logic.game.GameClock
+import app.mydart.training.logic.game.GameExtras
 import app.mydart.training.logic.game.HitCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -89,7 +90,7 @@ class TrainingSessionViewModelTest {
         assertEquals("A2", session.gameId)
         assertEquals(SessionStatus.Running, session.status)
         // Der Zufalls-Startwert gehört zur Regelkopie, damit ein Fortsetzen dieselbe Folge trifft.
-        assertNotNull(session.settings.extra(TrainingSessionViewModel.SEED_KEY))
+        assertNotNull(session.settings.extra(GameExtras.SEED_KEY))
     }
 
     @Test
@@ -283,13 +284,13 @@ class TrainingSessionViewModelTest {
     @Test
     fun `playing again drops the seed of the finished session`() = runTest {
         openShortGame()
-        val firstSeed = repository.sessions.value.single().settings.extra(TrainingSessionViewModel.SEED_KEY)
+        val firstSeed = repository.sessions.value.single().settings.extra(GameExtras.SEED_KEY)
         viewModel.playAgain()
 
-        assertNull(state.settings.extra(TrainingSessionViewModel.SEED_KEY))
+        assertNull(state.settings.extra(GameExtras.SEED_KEY))
         clock.now += 1
         viewModel.startSession()
-        val secondSeed = repository.sessions.value.last().settings.extra(TrainingSessionViewModel.SEED_KEY)
+        val secondSeed = repository.sessions.value.last().settings.extra(GameExtras.SEED_KEY)
         assertTrue(firstSeed != secondSeed)
     }
 

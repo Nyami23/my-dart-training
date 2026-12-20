@@ -1,5 +1,6 @@
 package app.mydart.training.logic.game
 
+import app.mydart.training.logic.RejectReason
 import kotlin.random.Random
 
 /**
@@ -27,6 +28,11 @@ class GameRunner<S : Any> private constructor(
     val progress: GameProgress get() = game.progress(state)
     val isFinished: Boolean get() = game.isFinished(state)
     val resultValue: Int get() = game.resultValue(state)
+    val lowerIsBetter: Boolean get() = game.lowerIsBetter
+    val supportsBust: Boolean get() = game.supportsBust
+
+    fun validateTotal(total: Int): RejectReason? = game.validateTotal(state, total)
+    fun totalFinishesWithCheckout(total: Int): Boolean = game.totalFinishesWithCheckout(state, total)
 
     /** Zahl der gespielten Aufnahmen, zugleich die Position der nächsten. */
     val visitCount: Int get() = previousStates.size
