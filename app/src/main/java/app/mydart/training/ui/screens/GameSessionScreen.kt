@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.DisposableEffect
 import app.mydart.training.R
 import app.mydart.training.logic.DartBoard
+import app.mydart.training.logic.RejectReason
 import app.mydart.training.logic.game.HitCategory
+import app.mydart.training.logic.game.InputKind
 import app.mydart.training.ui.AppCard
 import app.mydart.training.ui.ChoiceChip
 import app.mydart.training.ui.SessionPhase
@@ -42,6 +44,7 @@ import app.mydart.training.ui.TrainingSessionViewModel
 import app.mydart.training.ui.theme.Accent
 import app.mydart.training.ui.theme.Background
 import app.mydart.training.ui.theme.InputSurface
+import app.mydart.training.ui.theme.Negative
 import app.mydart.training.ui.theme.TextSecondary
 
 /** Höhe der Hinweiszeile, damit die Tasten beim Wechsel des Hinweises nicht springen. */
@@ -120,9 +123,13 @@ private fun InfoSection(state: TrainingSessionUiState, viewModel: TrainingSessio
         }
     }
     AppCard {
-        Text(stringResource(R.string.game_target), style = MaterialTheme.typography.titleMedium)
-        // Alle Zahlen wählbar: A2 erlaubt Ziele 1–20 (docs/TRAINING_GAMES.md).
-        NumberChips(selected = state.settings.target, onSelect = viewModel::setTarget)
+        // Die 1-bis-20-Auswahl ist nur für Übungen mit einer einzelnen Zielzahl gedacht (A2 bis A4).
+        // A12 etwa hat auch ein "target", aber als Punkteziel (50/60/80/100), keine Scheibenzahl.
+        if (state.settings.target != null && state.inputKind == InputKind.CategoryPerDart) {
+            Text(stringResource(R.string.game_target), style = MaterialTheme.typography.titleMedium)
+            // Alle Zahlen wählbar: A2 erlaubt Ziele 1–20 (docs/TRAINING_GAMES.md).
+            NumberChips(selected = state.settings.target, onSelect = viewModel::setTarget)
+        }
         state.settings.plannedDarts?.let {
             Text(
                 text = "${stringResource(R.string.game_darts)}: $it",
@@ -165,6 +172,7 @@ private fun NumberChips(selected: Int?, onSelect: (Int) -> Unit) {
 private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
     val target = state.targets.firstOrNull()?.toIntOrNull()
     val paused = state.phase == SessionPhase.Paused
+    val inputKind = state.inputKind
 
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -179,12 +187,19 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
                     color = TextSecondary,
                 )
                 Text(
-                    text = stringResource(R.string.game_hits, state.progress.value),
+                    text = if (inputKind == InputKind.CategoryPerDart) {
+                        stringResource(R.string.game_hits, state.progress.value)
+                    } else {
+                        "${state.progress.value} ${resultUnitLabel(state.resultUnit)}"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                 )
+                state.progress.extra?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
             }
             Text(
-                text = state.targets.joinToString(" "),
+                text = state.progress.rest?.toString() ?: state.targets.joinToString(" "),
                 style = MaterialTheme.typography.displaySmall,
                 color = Accent,
             )
@@ -208,10 +223,19 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
             stringResource(R.string.game_visit, state.visitNumber),
             style = MaterialTheme.typography.titleMedium,
         )
-        DraftRow(state, viewModel)
+        when (inputKind) {
+            InputKind.TotalScore -> TotalDraft(state)
+            InputKind.FieldPerDart -> FieldDraftRow(state, viewModel)
+            else -> DraftRow(state, viewModel)
+        }
         Box(modifier = Modifier.height(HintHeight)) {
-            if (state.bookingPending) {
-                Text(
+            when {
+                state.totalError != null -> Text(
+                    state.totalError.text(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Negative,
+                )
+                state.bookingPending -> Text(
                     stringResource(R.string.game_booking_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
@@ -220,18 +244,32 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
         }
     }
 
-    CategoryKeys(state, target, viewModel)
+    when (inputKind) {
+        InputKind.TotalScore -> TotalScoreKeys(state, viewModel)
+        InputKind.FieldPerDart -> FieldKeys(viewModel)
+        else -> CategoryKeys(state, target, viewModel)
+    }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             onClick = viewModel::undo,
-            enabled = state.canUndo || state.draft.any { it != null },
+            enabled = state.canUndo || state.hasOpenDraft,
             modifier = Modifier.weight(1f),
         ) { Text(stringResource(R.string.game_undo)) }
         OutlinedButton(onClick = viewModel::pause, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.game_pause))
         }
     }
+
+    state.pendingDartCount?.let { DartCountDialog(viewModel) }
+}
+
+@Composable
+private fun resultUnitLabel(unit: String?): String = when (unit) {
+    "points" -> stringResource(R.string.unit_points)
+    "darts" -> stringResource(R.string.unit_darts)
+    "streak" -> stringResource(R.string.unit_streak)
+    else -> unit.orEmpty()
 }
 
 @Composable
@@ -340,6 +378,119 @@ private fun CategoryKey(
     }
 }
 
+// --- Gesamtscore-Eingabe (A5, A6, A11, A12) ----------------------------------------------------
+
+@Composable
+private fun TotalDraft(state: TrainingSessionUiState) {
+    Text(
+        text = state.totalDraft.ifEmpty { stringResource(R.string.game_total_empty) },
+        style = MaterialTheme.typography.displaySmall,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun TotalScoreKeys(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9)).forEach { digits ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                digits.forEach { digit ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        CategoryKey(digit.toString(), hint = null, onClick = { viewModel.typeDigit(digit) })
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(stringResource(R.string.test_delete), hint = null, onClick = viewModel::deleteDigit)
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey("0", hint = null, onClick = { viewModel.typeDigit(0) })
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    stringResource(R.string.test_confirm),
+                    hint = null,
+                    highlighted = true,
+                    onClick = viewModel::confirmTotal,
+                )
+            }
+        }
+        if (state.supportsBust) {
+            CategoryKey(stringResource(R.string.test_bust), hint = null, onClick = viewModel::pressBust)
+        }
+    }
+}
+
+@Composable
+private fun DartCountDialog(viewModel: TrainingSessionViewModel) {
+    AlertDialog(
+        onDismissRequest = viewModel::dismissDartCount,
+        title = { Text(stringResource(R.string.game_pick_darts)) },
+        text = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (1..3).forEach { darts ->
+                    TextButton(onClick = { viewModel.pickDartCount(darts) }) { Text(darts.toString()) }
+                }
+            }
+        },
+        confirmButton = {},
+    )
+}
+
+// --- Feld-pro-Dart-Eingabe (A10) ----------------------------------------------------------------
+
+@Composable
+private fun FieldDraftRow(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        state.fieldDraft.forEachIndexed { index, field ->
+            val selected = state.selectedFieldSlot == index
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (selected) Accent else InputSurface)
+                    .clickable { viewModel.selectFieldSlot(index) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = field?.label ?: stringResource(R.string.game_dart_empty),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) Background else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        if (state.fieldDraftComplete) {
+            TextButton(onClick = viewModel::bookNow) { Text(stringResource(R.string.game_book_now)) }
+        }
+    }
+}
+
+@Composable
+private fun FieldKeys(viewModel: TrainingSessionViewModel) {
+    CategoryKey(
+        label = stringResource(R.string.test_triple),
+        hint = null,
+        highlighted = true,
+        onClick = { viewModel.pressRing(3) },
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f)) {
+            CategoryKey(stringResource(R.string.game_ring_single), hint = null, onClick = { viewModel.pressRing(1) })
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            CategoryKey(stringResource(R.string.test_double), hint = null, onClick = { viewModel.pressRing(2) })
+        }
+    }
+    CategoryKey(
+        label = stringResource(R.string.test_miss),
+        hint = null,
+        onClick = { viewModel.pressRing(0) },
+    )
+}
+
 @Composable
 private fun ResultSection(
     state: TrainingSessionUiState,
@@ -349,6 +500,11 @@ private fun ResultSection(
     val result = state.resultValue ?: 0
     val darts = state.progress.dartsThrown
     val counts = state.categoryCounts()
+    // Rekord ist der Stand vor dieser Einheit: So ist "neuer Rekord" eine echte Aussage. Bei A6
+    // ist weniger besser, darum entscheidet lowerIsBetter statt eines festen Vergleichs.
+    val previous = state.record
+    val isNewRecord = previous == null ||
+        if (state.lowerIsBetter) result < previous else result > previous
 
     AppCard {
         Text(stringResource(R.string.game_result_title), style = MaterialTheme.typography.titleMedium)
@@ -358,29 +514,30 @@ private fun ResultSection(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(stringResource(R.string.game_result_hits, result, darts))
-        if (darts > 0) {
+        if (state.inputKind == InputKind.CategoryPerDart) {
+            Text(stringResource(R.string.game_result_hits, result, darts))
+            if (darts > 0) {
+                Text(
+                    stringResource(R.string.game_result_rate, result * 100 / darts),
+                    color = TextSecondary,
+                )
+            }
             Text(
-                stringResource(R.string.game_result_rate, result * 100 / darts),
+                stringResource(
+                    R.string.game_result_misses,
+                    counts[HitCategory.LeftNeighbour] ?: 0,
+                    counts[HitCategory.RightNeighbour] ?: 0,
+                    counts[HitCategory.OtherMiss] ?: 0,
+                ),
                 color = TextSecondary,
             )
+        } else {
+            Text(resultUnitLabel(state.resultUnit), color = TextSecondary)
         }
-        Text(
-            stringResource(
-                R.string.game_result_misses,
-                counts[HitCategory.LeftNeighbour] ?: 0,
-                counts[HitCategory.RightNeighbour] ?: 0,
-                counts[HitCategory.OtherMiss] ?: 0,
-            ),
-            color = TextSecondary,
-        )
         Text(stringResource(R.string.game_result_duration, formatDuration(state.playedMillis)), color = TextSecondary)
-        // Rekord ist der Stand vor dieser Einheit: So ist "neuer Rekord" eine echte Aussage.
-        val previous = state.record
         when {
-            previous == null || result > previous ->
-                Text(stringResource(R.string.game_result_record_new), color = Accent)
-            else -> Text(stringResource(R.string.game_result_record_old, previous), color = TextSecondary)
+            isNewRecord -> Text(stringResource(R.string.game_result_record_new), color = Accent)
+            else -> Text(stringResource(R.string.game_result_record_old, previous ?: 0), color = TextSecondary)
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -400,6 +557,11 @@ private fun ResultSection(
  */
 private fun infoRes(gameId: String): Int? = when (gameId) {
     "A2", "A3", "A4" -> R.string.game_info_target_practice
+    "A5" -> R.string.game_info_highscore
+    "A6" -> R.string.game_info_x01_countdown
+    "A11" -> R.string.game_info_first_nine
+    "A12" -> R.string.game_info_consistency
+    "A10" -> R.string.game_info_scoring_switch
     else -> null
 }
 
@@ -417,3 +579,14 @@ private fun HitCategory.labelRes(): Int = when (this) {
     HitCategory.InnerMiss -> R.string.category_other
     HitCategory.OuterMiss -> R.string.category_other
 }
+
+@Composable
+private fun RejectReason.text(): String = stringResource(
+    when (this) {
+        RejectReason.NotReachable -> R.string.test_error_not_reachable
+        RejectReason.ExceedsRest -> R.string.test_error_exceeds_rest
+        RejectReason.LeavesOne -> R.string.test_error_leaves_one
+        RejectReason.CannotFinish -> R.string.test_error_cannot_finish
+        RejectReason.BustNotPossible -> R.string.test_error_bust_not_possible
+    },
+)

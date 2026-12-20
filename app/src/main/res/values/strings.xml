@@ -116,6 +116,11 @@
     <string name="game_target">Target number</string>
     <string name="game_darts">Darts</string>
     <string name="game_info_target_practice">Throw at one number. Every hit in that segment scores one point, whatever the ring. After each visit you enter for every dart whether it hit, went into the left or right neighbour, or missed elsewhere.</string>
+    <string name="game_info_highscore">A fixed number of visits, enter the total score of each one. The highest sum wins.</string>
+    <string name="game_info_x01_countdown">Count down from the start rest to exactly zero. Enter the total score of each visit; after a checkout you confirm the darts actually thrown. Use the Bust button if a visit does not count.</string>
+    <string name="game_info_first_nine">Ten rounds of 501. Each round is nine darts: enter the total score per visit, or confirm the darts thrown on an earlier checkout. The round resets after nine darts or a checkout, whichever comes first.</string>
+    <string name="game_info_consistency">Enter the total score of each visit. Five hits on the target in a row raise it; a miss lowers it. The longest streak counts.</string>
+    <string name="game_info_scoring_switch">Three darts at a moving target between 20, 19 and 18. For each dart enter the ring you hit, or Miss if it was not in the shown segment.</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
     <string name="game_hits">Hits %1$d</string>
@@ -131,6 +136,9 @@
     <string name="game_booking_hint">Booking shortly, tap a dart to change it.</string>
     <string name="game_undo">Undo</string>
     <string name="game_dart_empty">–</string>
+    <string name="game_total_empty">–</string>
+    <string name="game_pick_darts">How many darts for this visit?</string>
+    <string name="game_ring_single">Single</string>
 
     <string name="category_hit">Hit</string>
     <string name="category_left">Left</string>
@@ -146,6 +154,10 @@
     <string name="game_result_misses">Misses: %1$d left, %2$d right, %3$d elsewhere</string>
     <string name="game_result_again">Play again</string>
     <string name="game_result_done">Done</string>
+
+    <string name="unit_points">Points</string>
+    <string name="unit_darts">Darts</string>
+    <string name="unit_streak">Streak</string>
 
     <string name="home_start_text_again">Pick an exercise and get going.</string>
     <string name="home_records_empty">No records yet. They appear after your first finished session.</string>
