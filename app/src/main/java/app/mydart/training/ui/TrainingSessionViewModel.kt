@@ -264,7 +264,11 @@ class TrainingSessionViewModel(
     fun confirmTotal() {
         cancelBooking()
         val active = runner ?: return
-        val total = _state.value?.totalDraft?.toIntOrNull() ?: return
+        val total = _state.value?.totalDraft?.toIntOrNull()
+        if (total == null) {
+            change { it.copy(totalError = RejectReason.NotReachable) }
+            return
+        }
         val reason = active.validateTotal(total)
         if (reason != null) {
             change { it.copy(totalError = reason) }
