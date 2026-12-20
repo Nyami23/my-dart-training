@@ -1,9 +1,9 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.4.1 (Schritt 2 von 4). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.4.2 (Schritt 3, Kategorie B). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
 ### Versionsnummern in Phase "0.4.0"
-Die Roadmap-Phase "0.4.0" (Trainingseinheiten) ist in vier Schritte aufgeteilt. Schritt 1 war schon als Release `v0.4.0` veröffentlicht, bevor klar war, dass die Phase mehrere Schritte braucht. Deshalb bekommen die weiteren Schritte eigene, steigende Versionen: Schritt 2 ist `0.4.1`, Schritt 3 `0.4.2`, Schritt 4 `0.4.3`. Die Phase gilt erst mit `0.4.3` als vollständig abgeschlossen.
+Die Roadmap-Phase "0.4.0" (Trainingseinheiten, Kategorien A bis E) ist in Schritte aufgeteilt, jeder mit eigener, steigender Version: Schritt 1 (`0.4.0`) deckte A2 bis A4 ab, Schritt 2 (`0.4.1`) den Rest von Kategorie A. Schritt 3 (`0.4.2`, dieser Schritt) deckt nur Kategorie B ab (B1, B3, B5, B6, B7, B9, B10), statt wie ursprünglich vorgesehen mehrere Kategorien auf einmal — der vorherige Schritt war bereits groß, deshalb enger geschnitten. B8 wartet auf C6 (gleiche Datenmangel-Regel, siehe unten). Kategorien C, D und E folgen in weiteren, noch nicht nummerierten Schritten. Die Phase gilt erst als abgeschlossen, wenn alle 36 Varianten stehen.
 
 ## Aufbau (0.4.0)
 ```
@@ -123,6 +123,30 @@ Tests: `HighscoreGameTest`, `X01CountdownGameTest`, `FirstNineGameTest`, `Consis
 `VisitMappingTest` (Bust-Rekonstruktion), `TrainingCatalogViewModelTest` (Rekord nach Richtung). Manueller
 Test im Emulator: A6 (Scoring, Bust, Rücknahme, Fortsetzen nach Neustart) und A10 (Zielwechsel,
 Treffererkennung, Punkteberechnung, Rücknahme) durchgespielt, siehe `protokoll/0.4.1-schritt-2.md`.
+
+## Kategorie B: Singles und Präzision (0.4.2, Schritt 3)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | B1 Around the Clock, B3 Big Singles, B5 Single Challenge, B6 Switch Training, B7 Grouping, B9 Number Master, B10 Perfect Round | Kategorie B laut `TRAINING_GAMES.md`, ohne B8. |
+| B8 verschoben | `GameEntry("B8", ...)` bleibt ohne `factory`, also nicht spielbar | B8 teilt sich laut Spezifikation die Datenmangel-Regel mit C6 ("gleiche Stichprobenregel wie C6"). C6 existiert noch nicht; eine Regel jetzt zu erfinden und später an C6 anzugleichen wäre doppelte Arbeit. Nutzerentscheidung, nicht Vorschlag. |
+| B1/B9: Ziel bei Bull | "25 oder 50" aus der Spezifikation als ein einziges Ziel gelesen: jeder Bull-Treffer (außen oder innen) zählt | Die Spezifikation trennt an dieser Stelle nicht zwischen Bull-Ringen. Vorschlag. |
+| B5: Anzeige-Metrik | Die drei in der Spezifikation genannten Varianten (meiste Treffer, Trefferquote, Rekordjagd) sind nur unterschiedliche Anzeigen derselben Zahl (Treffer von 99 Darts), keine eigene Spielmechanik | Vermeidet drei fast gleiche Regelmodule für eine Übung. Vorschlag. |
+| B6: Zielauswahl | Zielpool ist immer 1 bis 20, keine wählbare Teilmenge | Die Spezifikation nennt "eigene Auswahl" als Möglichkeit, aber keine Pflicht. Eine wählbare Teilmenge bräuchte eine eigene Oberfläche vor dem Start; das hebt sich dieser Schritt für Bedarf auf. Damit entfällt auch der Sonderfall "nur ein verfügbares Ziel" aus der Spezifikation, der sonst eintreten könnte. Vorschlag. |
+| B7: Kleines/großes Single | `DartField` unterscheidet innen und außen am Single nicht (nur `multiplier = 1`). Die Variante "exakt gleiche Fläche" prüft deshalb nur auf gleiche Zahl plus gleichen Ring, nicht die beiden Singleflächen getrennt | Eine Trennung bräuchte eine Erweiterung von `DartField` und eine Datenbankmigration, weit über den Rahmen dieses Schritts hinaus. In `GroupingGame`s KDoc als Vorschlag vermerkt, siehe `TRAINING_GAMES.md`, B7. |
+| B9: Ergebnis-Metrik | Darts insgesamt, weniger ist besser (`lowerIsBetter = true`) | Die Spezifikation nennt die Zehn-Treffer-netto-Regel, aber keine Ergebniszahl. Darts insgesamt passt zum Muster von B1 und A6. Vorschlag. |
+| B10: Zeitlimit | Die Regel-Schicht (`PerfectRoundGame.isFinished`) kennt kein Zeitlimit, da sie nur den Spielstand kennt, keine Uhrzeit. `TrainingSessionViewModel` zählt stattdessen `playedMillis` gegen `settings.timeLimitSeconds` in einer eigenen Corountine (`watchTimeLimit`), die die Einheit nach 15 Minuten beendet | Hält die Regel-Schicht rein und testbar; die Uhrzeit ist Sache der Oberflächen-Schicht, die Pausen ohnehin schon über `playedMillis` herausrechnet. |
+| Eingabe ohne vorgegebenes Ziel (B7) | Neues Feld `pendingFieldSegment` in `TrainingSessionUiState` plus Zahlenauswahl (`NumberChips`, wiederverwendet) vor den Ringtasten | Bei A10 und B6 steht das Ziel schon fest (wanderndes Ziel), die Ringtaste allein reicht. B7 hat kein von außen vorgegebenes Ziel; ohne Zahlenauswahl hätte jeder Ringtastendruck als Fehlwurf gebucht, weil keine Zielzahl bekannt war (im Emulatortest gefunden, siehe unten). |
+| Zwei-Tasten-Layout (`CategoryKeys`) | Rendert jetzt nach `categoryOptions` statt fest vier Tasten (Treffer, Links, Rechts, Daneben) zu zeigen | Die neuen binären Übungen (B1, B3, B5, B9, B10) kennen keine Nachbarfelder; "Links"/"Rechts" wäre dort sinnlos. `categoryOptions` war seit 0.4.0 in der Datenschicht vorhanden, aber von der Oberfläche nie gelesen worden. |
+
+Beim manuellen Test im Emulator wurde ein Fehler gefunden und behoben:
+- Bei B7 (Grouping) gab es keine Möglichkeit, die getroffene Zahl einzugeben: Die Ringtasten allein buchten jeden Dart als Fehlwurf, weil `pressRing` die Zielzahl aus `targets(state)` liest, B7 aber kein festes Ziel hat (`targets()` liefert eine leere Liste). Behoben durch die oben genannte Zahlenauswahl und einen Rückfall in `pressRing` auf die vorgemerkte Zahl, wenn kein Ziel vorgegeben ist.
+
+Tests: `AroundTheClockGameTest`, `BigSinglesGameTest`, `SingleChallengeGameTest`, `SwitchTrainingGameTest`,
+`GroupingGameTest`, `NumberMasterGameTest`, `PerfectRoundGameTest` (je eine Logikdatei pro Übung),
+`GameCatalogTest` (B1 bis B10 spielbar bzw. B8 nicht, Rekordrichtung). Manueller Test im Emulator: B9
+(Zwei-Tasten-Eingabe, Net-Zähler über mehrere Aufnahmen, Buchen), B7 (Zahlenauswahl, Feld-Erfassung,
+erfolgreiche Gruppe) und B10 (Zeitlimit-Anzeige, Pause/Fortsetzen) durchgespielt, siehe
+`protokoll/0.4.2-schritt-3.md`. B1, B3, B5 und B6 nur per Unit-Test geprüft, nicht manuell im Emulator.
 
 ## Entscheidungen
 
