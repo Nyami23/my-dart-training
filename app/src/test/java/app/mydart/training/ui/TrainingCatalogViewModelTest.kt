@@ -89,6 +89,23 @@ class TrainingCatalogViewModelTest {
     }
 
     @Test
+    fun `A6 records the fewest darts, not the most`() = runTest {
+        repository.startSession(
+            TrainingSession(
+                gameId = "A6", status = SessionStatus.Finished, startedAt = 1, finishedAt = 2,
+                settings = GameSettings(), resultValue = 120, resultUnit = "darts",
+            ),
+        )
+        repository.startSession(
+            TrainingSession(
+                gameId = "A6", status = SessionStatus.Finished, startedAt = 3, finishedAt = 4,
+                settings = GameSettings(), resultValue = 90, resultUnit = "darts",
+            ),
+        )
+        assertEquals(90, state().records["A6"]?.best)
+    }
+
+    @Test
     fun `a running session is offered to continue`() = runTest {
         val id = repository.startSession(
             TrainingSession(gameId = "A3", startedAt = 1, settings = GameSettings()),

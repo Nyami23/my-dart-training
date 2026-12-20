@@ -41,21 +41,18 @@ interface TrainingDao {
     fun observeFinished(gameId: String, limit: Int): Flow<List<TrainingSession>>
 
     /**
-     * Rekorde je Übung. `MAX` zieht über die Gruppe, die übrigen Spalten kommen laut SQLite
-     * aus genau der Zeile mit dem Maximum.
+     * Alle abgeschlossenen Einheiten mit Ergebnis. Der beste Wert je Übung wird nicht hier in SQL
+     * gebildet, denn `MAX` passt nicht für Übungen, bei denen weniger besser ist (A6: Dartzahl).
+     * Das übernimmt [app.mydart.training.ui.TrainingCatalogViewModel], das den Katalog kennt.
      */
-    @Query(
-        """
-        SELECT gameId, MAX(result_value) AS best, finishedAt AS achievedAt, result_unit AS unit
-        FROM training_session
-        WHERE status = 'Finished' AND result_value IS NOT NULL
-        GROUP BY gameId
-        """,
-    )
-    fun observeRecords(): Flow<List<GameRecord>>
+    @Query("SELECT * FROM training_session WHERE status = 'Finished' AND result_value IS NOT NULL")
+    fun observeFinishedSessions(): Flow<List<TrainingSession>>
 
     @Query("SELECT MAX(result_value) FROM training_session WHERE gameId = :gameId AND status = 'Finished'")
-    suspend fun bestResult(gameId: String): Int?
+    suspend fun bestResultMax(gameId: String): Int?
+
+    @Query("SELECT MIN(result_value) FROM training_session WHERE gameId = :gameId AND status = 'Finished'")
+    suspend fun bestResultMin(gameId: String): Int?
 
     @Insert
     suspend fun insertVisit(visit: TrainingVisit): Long

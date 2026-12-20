@@ -47,13 +47,13 @@ class TrainingCatalogViewModel(
 
     val state: StateFlow<TrainingCatalogUiState> = combine(
         repository.favorites,
-        repository.records,
+        repository.finishedSessions,
         repository.runningSession,
-    ) { favorites, records, running ->
+    ) { favorites, sessions, running ->
         TrainingCatalogUiState(
             groups = GameCatalog.bySkill(),
             favoriteIds = favorites.map { it.gameId },
-            records = records.associateBy { it.gameId },
+            records = bestPerGame(sessions),
             running = running,
         )
     }.stateIn(
@@ -80,6 +80,19 @@ class TrainingCatalogViewModel(
 
     companion object {
         private const val STOP_TIMEOUT_MILLIS = 5_000L
+
+        /**
+         * Der beste Wert je Übung, richtungsabhängig (docs/TRAINING_GAMES.md, A6: weniger Darts
+         * ist besser). Das kann nicht in SQL stehen, denn nur der Katalog im Code kennt die Richtung.
+         */
+        private fun bestPerGame(sessions: List<TrainingSession>): Map<String, GameRecord> =
+            sessions.groupBy { it.gameId }.mapNotNull { (gameId, played) ->
+                val lowerIsBetter = GameCatalog.find(gameId)?.lowerIsBetter ?: false
+                val best = played.filter { it.resultValue != null }
+                    .let { if (lowerIsBetter) it.minByOrNull { s -> s.resultValue!! } else it.maxByOrNull { s -> s.resultValue!! } }
+                    ?: return@mapNotNull null
+                gameId to GameRecord(gameId, best.resultValue!!, best.finishedAt ?: 0, best.resultUnit)
+            }.toMap()
 
         val Factory = viewModelFactory {
             initializer {
