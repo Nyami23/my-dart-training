@@ -51,7 +51,10 @@ object VisitMapping {
             InputKind.CategoryPerDart ->
                 VisitInput.Categories(ordered.map { HitCategory.valueOf(it.category) })
 
-            InputKind.TotalScore -> VisitInput.Total(visit.value, visit.dartsThrown)
+            InputKind.TotalScore ->
+                // Ein als Bust gemeldeter Wert lässt sich nicht aus visit_value allein ableiten
+                // (der steht dort als 0): das bust-Flag entscheidet, welche Eingabe es war.
+                if (visit.bust) VisitInput.Bust(visit.dartsThrown) else VisitInput.Total(visit.value, visit.dartsThrown)
 
             InputKind.HitCount -> VisitInput.Hits(visit.value, visit.dartsThrown)
 
