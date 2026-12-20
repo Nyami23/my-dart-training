@@ -38,6 +38,9 @@ data class GameSettings(
  * Semikolon und Gleichheitszeichen sind deshalb in Werten nicht erlaubt.
  */
 object GameExtras {
+    /** Schlüssel des Zufalls-Startwerts, gesetzt beim Start einer Einheit (docs/architecture.md). */
+    const val SEED_KEY = "seed"
+
     fun get(extras: String, key: String): String? = extras.split(';')
         .firstOrNull { it.startsWith("$key=") }
         ?.substringAfter('=')

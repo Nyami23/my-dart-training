@@ -47,6 +47,20 @@ class GameCatalogTest {
     }
 
     @Test
+    fun `A5, A6, A10, A11 and A12 are playable`() {
+        listOf("A5", "A6", "A10", "A11", "A12").forEach { id ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id ist nicht spielbar", entry!!.playable)
+        }
+    }
+
+    @Test
+    fun `A6 scores fewer darts as the better result`() {
+        assertTrue(GameCatalog.find("A6")!!.lowerIsBetter)
+    }
+
+    @Test
     fun `an unknown id is not found`() {
         assertNull(GameCatalog.find("Z9"))
     }

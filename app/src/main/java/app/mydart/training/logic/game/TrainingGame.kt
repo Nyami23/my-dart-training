@@ -1,6 +1,7 @@
 package app.mydart.training.logic.game
 
 import app.mydart.training.logic.DartField
+import app.mydart.training.logic.RejectReason
 import kotlin.random.Random
 
 /**
@@ -52,6 +53,13 @@ sealed interface VisitInput {
 
     /** Null an einer Stelle bedeutet: dieser Dart wurde nicht mehr geworfen. */
     data class Fields(val values: List<DartField?>) : VisitInput
+
+    /**
+     * Der Spieler meldet die Aufnahme ausdrücklich als Bust (X01-artige Übungen wie A6, A11).
+     * Ein Bust lässt sich nicht aus der Zahl allein ableiten: [TrainingGame.validateTotal] lehnt
+     * eine ungültige Summe mit Grund ab, die Bust-Taste ist die ausdrückliche Alternative dazu.
+     */
+    data class Bust(val darts: Int) : VisitInput
 }
 
 /** Ein einzelner Dart, so wie er gespeichert wird. Ziel und Treffer stehen nebeneinander. */
@@ -87,6 +95,10 @@ data class GameProgress(
     val dartsThrown: Int,
     /** Geplante Gesamtzahl Darts. Null bei Übungen ohne feste Länge. */
     val plannedDarts: Int? = null,
+    /** Aktueller Rest, nur bei Übungen mit Countdown gesetzt (A6, A11). */
+    val rest: Int? = null,
+    /** Kurze zusätzliche Zeile, z. B. "Runde 2 von 10" oder "Ziel 65, Serie 3". */
+    val extra: String? = null,
 )
 
 /**
@@ -105,6 +117,12 @@ interface TrainingGame<S : Any> {
     /** Maßeinheit des Ergebnisses als Schlüssel, etwa "hits" oder "points". */
     val resultUnit: String
 
+    /** Ob ein niedrigerer Endwert besser ist, etwa Dartzahl bei A6. Sonst gilt: höher ist besser. */
+    val lowerIsBetter: Boolean get() = false
+
+    /** Ob die Bust-Taste bei dieser Übung überhaupt angezeigt wird (X01-artige Übungen). */
+    val supportsBust: Boolean get() = false
+
     fun start(settings: GameSettings, random: Random): S
 
     /** Die Ziele der nächsten Aufnahme in Kurzform, etwa "20" oder "T20,T19,Bull". */
@@ -118,6 +136,19 @@ interface TrainingGame<S : Any> {
 
     /** Darts in der nächsten Aufnahme. Bei A2 ist die letzte Aufnahme nur einen Dart lang. */
     fun dartsInNextVisit(state: S): Int
+
+    /**
+     * Prüft einen Gesamtscore, bevor er gebucht wird. Nur für [InputKind.TotalScore].
+     * Null heißt: gültig. Sonst der Grund, mit dem die Oberfläche die Eingabe ablehnt.
+     */
+    fun validateTotal(state: S, total: Int): RejectReason? = null
+
+    /**
+     * Ob dieser Gesamtscore, wenn gebucht, die Aufnahme mit einem gültigen Checkout beendet
+     * (Rest genau 0). Nur für X01-artige Übungen mit [InputKind.TotalScore]. Die Oberfläche fragt
+     * in diesem Fall die tatsächliche Dartzahl nach, bevor sie bucht (docs/TRAINING_GAMES.md, A6).
+     */
+    fun totalFinishesWithCheckout(state: S, total: Int): Boolean = false
 
     /** Wertet eine Eingabe aus. Wirft [IllegalArgumentException], wenn sie nicht zur Übung passt. */
     fun apply(state: S, input: VisitInput): GameStep<S>

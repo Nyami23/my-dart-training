@@ -1,0 +1,120 @@
+package app.mydart.training.logic.game
+
+import app.mydart.training.logic.DartField
+import kotlin.random.Random
+
+/**
+ * Stand von A10: geworfene Felder in Wurfreihenfolge, Zielfolge wird aus [seed] je Aufnahme
+ * deterministisch neu berechnet (siehe [ScoringSwitchGame.visitTargets]).
+ */
+data class ScoringSwitchState(
+    val seed: Long,
+    val plannedDarts: Int,
+    val darts: List<DartField> = emptyList(),
+) {
+    val dartsThrown: Int get() = darts.size
+
+    val points: Int get() = darts.indices.sumOf { index ->
+        val visitIndex = index / ScoringSwitchGame.DARTS_PER_VISIT
+        val position = index % ScoringSwitchGame.DARTS_PER_VISIT
+        val target = ScoringSwitchGame.visitTargets(seed, visitIndex)[position]
+        val dart = darts[index]
+        if (dart.segment == target) dart.points else 0
+    }
+}
+
+/**
+ * A10 Scoring Switch: Ziel wandert zufällig zwischen 20, 19 und 18 (docs/TRAINING_GAMES.md, A10;
+ * Auslegung laut D5-Hinweis). Nur der reale Wert im jeweils vorgegebenen Segment zählt, ein
+ * Treffer in einem anderen Segment gibt null Punkte.
+ *
+ * Die Zielfolge einer Aufnahme kommt rein aus `(seed, visitIndex)`, nicht aus einem mitgeführten
+ * [Random]: So bleibt sie bei Rücknahme oder Fortsetzen exakt gleich (docs/TRAINING_GAMES.md, D5).
+ */
+class ScoringSwitchGame : TrainingGame<ScoringSwitchState> {
+    override val id: String = "A10"
+    override val inputKind: InputKind = InputKind.FieldPerDart
+    override val resultUnit: String = UNIT_POINTS
+
+    override fun start(settings: GameSettings, random: Random): ScoringSwitchState {
+        val seed = settings.extra(GameExtras.SEED_KEY)?.toLongOrNull() ?: random.nextLong()
+        val plannedDarts = settings.plannedDarts ?: DEFAULT_PLANNED_DARTS
+        return ScoringSwitchState(seed = seed, plannedDarts = plannedDarts)
+    }
+
+    override fun targets(state: ScoringSwitchState): List<String> {
+        val visitIndex = state.dartsThrown / DARTS_PER_VISIT
+        return visitTargets(state.seed, visitIndex).map { it.toString() }
+    }
+
+    override fun dartsInNextVisit(state: ScoringSwitchState): Int =
+        (state.plannedDarts - state.dartsThrown).coerceAtMost(DARTS_PER_VISIT).coerceAtLeast(0)
+
+    override fun apply(state: ScoringSwitchState, input: VisitInput): GameStep<ScoringSwitchState> {
+        require(input is VisitInput.Fields) { "A10 erwartet Felder pro Dart, nicht $input" }
+        require(!isFinished(state)) { "Die Übung ist bereits beendet" }
+        val thrown = input.values.filterNotNull()
+        require(thrown.isNotEmpty()) { "Mindestens ein Dart wird erwartet" }
+
+        val visitIndex = state.dartsThrown / DARTS_PER_VISIT
+        val visitTargets = visitTargets(state.seed, visitIndex)
+        val targetsLabel = visitTargets.joinToString(",")
+
+        val next = state.copy(darts = state.darts + thrown)
+        val recordedDarts = thrown.mapIndexed { position, dart ->
+            val target = visitTargets[position]
+            RecordedDart(
+                position = position,
+                category = if (dart.segment == target) HitCategory.Hit else HitCategory.OtherMiss,
+                targetSegment = target,
+                hitSegment = dart.segment,
+                hitMultiplier = dart.multiplier,
+            )
+        }
+        val gained = recordedDarts.sumOf { if (it.category == HitCategory.Hit) it.hitSegment!! * it.hitMultiplier!! else 0 }
+        val visit = RecordedVisit(
+            value = gained,
+            dartsThrown = thrown.size,
+            dartsCounted = thrown.size,
+            targets = targetsLabel,
+            darts = recordedDarts,
+        )
+        return GameStep(next, visit)
+    }
+
+    override fun isFinished(state: ScoringSwitchState): Boolean = state.dartsThrown >= state.plannedDarts
+
+    override fun progress(state: ScoringSwitchState) = GameProgress(
+        value = state.points,
+        dartsThrown = state.dartsThrown,
+        plannedDarts = state.plannedDarts,
+    )
+
+    override fun resultValue(state: ScoringSwitchState): Int = state.points
+
+    companion object {
+        const val UNIT_POINTS = "points"
+        const val DEFAULT_PLANNED_DARTS = 100
+        const val DARTS_PER_VISIT = 3
+        val TARGET_SEGMENTS = listOf(20, 19, 18)
+        private const val SWITCH_PERCENT = 33
+
+        /**
+         * Zielfolge einer Aufnahme, rein aus (seed, visitIndex) berechnet: Startfeld zufällig,
+         * danach je 33 % Wechselchance auf ein anderes freies Feld vor Dart 2 und 3
+         * (docs/TRAINING_GAMES.md, D5-Hinweis zur Auslegung von A10).
+         */
+        fun visitTargets(seed: Long, visitIndex: Int): List<Int> {
+            val random = Random(seed xor (visitIndex * 0x9E3779B97F4A7C15UL.toLong()))
+            var current = TARGET_SEGMENTS[random.nextInt(TARGET_SEGMENTS.size)]
+            val result = mutableListOf(current)
+            repeat(DARTS_PER_VISIT - 1) {
+                if (random.nextInt(100) < SWITCH_PERCENT) {
+                    current = (TARGET_SEGMENTS - current).random(random)
+                }
+                result += current
+            }
+            return result
+        }
+    }
+}
