@@ -121,6 +121,14 @@
     <string name="game_info_first_nine">Ten rounds of 501. Each round is nine darts: enter the total score per visit, or confirm the darts thrown on an earlier checkout. The round resets after nine darts or a checkout, whichever comes first.</string>
     <string name="game_info_consistency">Enter the total score of each visit. Five hits on the target in a row raise it; a miss lowers it. The longest streak counts.</string>
     <string name="game_info_scoring_switch">Three darts at a moving target between 20, 19 and 18. For each dart enter the ring you hit, or Miss if it was not in the shown segment.</string>
+    <string name="game_info_around_the_clock">The target climbs from 1 to 20 and then to bull. Any ring of the current number counts as a hit. A visit always throws three darts at the same number; it only moves on to the next one once a visit lands at least one hit, otherwise the same number repeats. Fewer darts overall is better.</string>
+    <string name="game_info_big_singles">The target steps through 1 to 20, three darts each. Only the big single between the triple and double ring counts as a hit; the small single and every other ring count as a miss.</string>
+    <string name="game_info_single_challenge">99 darts at a chosen number. Both single areas, small and big, count as a hit; every other ring counts as a miss.</string>
+    <string name="game_info_switch_training">Three darts at a target that can change between darts, out of 1 to 20. For each dart enter the ring you hit, or Miss if it was not in the shown segment. Only the ring value counts (single 1, double 2, triple 3), not the real score.</string>
+    <string name="game_info_grouping">Three darts per visit. Enter the exact field for each dart. A visit succeeds when all three group together; how, depends on the chosen variant. A miss on the first dart never counts as a successful group.</string>
+    <string name="game_info_number_master">1 to 20 and bull, ten net hits per target before moving on. A hit adds one, a miss subtracts one; the counter can go negative and carries over across visits until it reaches ten. Fewer darts overall is better.</string>
+    <string name="game_info_perfect_round">A 15 minute time limit. Three random targets are shown; hit them in exact order. A full success draws a new combination, any miss repeats the same one. Perfect visits count.</string>
+    <string name="game_time_remaining">Time left %1$s</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
     <string name="game_hits">Hits %1$d</string>
@@ -158,6 +166,8 @@
     <string name="unit_points">Points</string>
     <string name="unit_darts">Darts</string>
     <string name="unit_streak">Streak</string>
+    <string name="unit_groups">Groups</string>
+    <string name="unit_rounds">Rounds</string>
 
     <string name="home_start_text_again">Pick an exercise and get going.</string>
     <string name="home_records_empty">No records yet. They appear after your first finished session.</string>

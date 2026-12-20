@@ -69,6 +69,11 @@ data class TrainingSessionUiState(
     val fieldDraft: List<DartField?> = emptyList(),
     /** Zu ersetzendes Feld (Index in [fieldDraft]) oder null. */
     val selectedFieldSlot: Int? = null,
+    /**
+     * Vorgemerkte Zielzahl für den nächsten Ring-Tastendruck, wenn die Übung kein von außen
+     * vorgegebenes Ziel kennt (z. B. B7: freie Zahlenwahl statt eines wandernden Ziels).
+     */
+    val pendingFieldSegment: Int? = null,
     val progress: GameProgress = GameProgress(0, 0, null),
     /** Maßeinheit des Ergebnisses, etwa "points" oder "darts" (siehe [InputKind]-Regelmodule). */
     val resultUnit: String? = null,
@@ -90,6 +95,8 @@ data class TrainingSessionUiState(
     val resumed: Boolean = false,
     /** Die gebuchten Aufnahmen als Einordnungen, für die Fehlerverteilung im Ergebnis. */
     val bookedCategories: List<List<HitCategory>> = emptyList(),
+    /** Restzeit bei zeitbegrenzten Übungen wie B10, null ohne Zeitlimit (docs/TRAINING_GAMES.md, B10). */
+    val remainingSeconds: Int? = null,
 ) {
     val inputKind: InputKind? get() = entry.factory?.inputKind
     val draftComplete: Boolean get() = draft.isNotEmpty() && draft.none { it == null }
@@ -128,6 +135,7 @@ class TrainingSessionViewModel(
     private var runner: GameRunner<*>? = null
     private var sessionId: Long? = null
     private var bookingJob: Job? = null
+    private var timeLimitJob: Job? = null
 
     /** Beginn des laufenden Zeitabschnitts. Pausen zählen nicht zur Spielzeit. */
     private var segmentStart: Long? = null
@@ -175,6 +183,7 @@ class TrainingSessionViewModel(
         runner = factory.start(settings, Random(seed))
         _state.value = current.copy(settings = settings, phase = SessionPhase.Playing)
         segmentStart = started
+        watchTimeLimit()
         viewModelScope.launch {
             sessionId = repository.startSession(
                 TrainingSession(
@@ -212,6 +221,7 @@ class TrainingSessionViewModel(
                 resumed = true,
                 bookedCategories = inputs.filterIsInstance<VisitInput.Categories>().map { it.values },
             )
+            watchTimeLimit()
             loadRecord(entry)
             refresh()
         }
@@ -311,21 +321,26 @@ class TrainingSessionViewModel(
         scheduleFieldBookingIfComplete()
     }
 
-    /** Trägt den Ring (oder Fehlwurf) für das aktuell vorgegebene Ziel ein. */
+    /** Merkt die Zielzahl für den nächsten Ring-Tastendruck vor (B7: freie Zahlenwahl). */
+    fun selectFieldNumber(segment: Int) {
+        change { it.copy(pendingFieldSegment = segment) }
+    }
+
+    /** Trägt den Ring (oder Fehlwurf) für das aktuell vorgegebene oder vorgemerkte Ziel ein. */
     fun pressRing(multiplier: Int) {
         cancelBooking()
         change { current ->
             if (current.phase != SessionPhase.Playing) return@change current
             val slot = current.selectedFieldSlot ?: current.fieldDraft.indexOfFirst { it == null }
             if (slot !in current.fieldDraft.indices) return@change current
-            val targetSegment = current.targets.getOrNull(slot)?.toIntOrNull()
+            val targetSegment = current.targets.getOrNull(slot)?.toIntOrNull() ?: current.pendingFieldSegment
             val field = if (multiplier == 0 || targetSegment == null) {
                 DartField.MISS
             } else {
                 DartField(targetSegment, multiplier)
             }
             val fieldDraft = current.fieldDraft.toMutableList().also { it[slot] = field }
-            current.copy(fieldDraft = fieldDraft, selectedFieldSlot = null)
+            current.copy(fieldDraft = fieldDraft, selectedFieldSlot = null, pendingFieldSegment = null)
         }
         scheduleFieldBookingIfComplete()
     }
@@ -351,7 +366,9 @@ class TrainingSessionViewModel(
             return
         }
         if (current.fieldDraft.any { it != null }) {
-            change { it.copy(fieldDraft = it.fieldDraft.map { _ -> null }, selectedFieldSlot = null) }
+            change {
+                it.copy(fieldDraft = it.fieldDraft.map { _ -> null }, selectedFieldSlot = null, pendingFieldSegment = null)
+            }
             return
         }
         if (current.pendingDartCount != null || current.totalDraft.isNotEmpty()) {
@@ -374,6 +391,7 @@ class TrainingSessionViewModel(
     fun pause() {
         cancelBooking()
         stopTiming()
+        cancelTimeLimitWatcher()
         change { it.copy(phase = SessionPhase.Paused, selectedSlot = null) }
         saveProgress()
     }
@@ -381,6 +399,7 @@ class TrainingSessionViewModel(
     fun continuePlaying() {
         segmentStart = clock.nowMillis()
         change { it.copy(phase = SessionPhase.Playing) }
+        watchTimeLimit()
     }
 
     /** Fragt beim Zurückgehen nach, damit eine laufende Einheit nicht versehentlich endet. */
@@ -392,6 +411,7 @@ class TrainingSessionViewModel(
         }
         cancelBooking()
         stopTiming()
+        cancelTimeLimitWatcher()
         change { it.copy(phase = SessionPhase.Paused, askExit = true) }
     }
 
@@ -401,6 +421,7 @@ class TrainingSessionViewModel(
     fun abortSession() {
         cancelBooking()
         stopTiming()
+        cancelTimeLimitWatcher()
         val id = sessionId
         val played = _state.value?.playedMillis ?: 0
         if (id != null) {
@@ -424,6 +445,7 @@ class TrainingSessionViewModel(
     fun close() {
         cancelBooking()
         stopTiming()
+        cancelTimeLimitWatcher()
         runner = null
         sessionId = null
         _state.value = null
@@ -459,6 +481,35 @@ class TrainingSessionViewModel(
         if (_state.value?.bookingPending == true) {
             _state.update { it?.copy(bookingPending = false) }
         }
+    }
+
+    /**
+     * Überwacht ein Zeitlimit (B10) außerhalb des Regelmoduls: Das Regelmodul kennt nur Darts und
+     * Aufnahmen, nicht die echte Uhrzeit (docs/architecture.md). Ohne Zeitlimit tut diese Funktion
+     * nichts.
+     */
+    private fun watchTimeLimit() {
+        timeLimitJob?.cancel()
+        val limitSeconds = _state.value?.settings?.timeLimitSeconds ?: return
+        val limitMillis = limitSeconds * 1_000L
+        timeLimitJob = viewModelScope.launch {
+            while (true) {
+                val start = segmentStart ?: break
+                val playedNow = (_state.value?.playedMillis ?: 0) + (clock.nowMillis() - start)
+                val remaining = ((limitMillis - playedNow) / 1_000L).coerceAtLeast(0)
+                change { it.copy(remainingSeconds = remaining.toInt()) }
+                if (playedNow >= limitMillis) {
+                    finish()
+                    break
+                }
+                delay(1_000)
+            }
+        }
+    }
+
+    private fun cancelTimeLimitWatcher() {
+        timeLimitJob?.cancel()
+        timeLimitJob = null
     }
 
     private fun book() {
@@ -506,6 +557,7 @@ class TrainingSessionViewModel(
 
     private fun finish() {
         stopTiming()
+        cancelTimeLimitWatcher()
         val active = runner ?: return
         val id = sessionId
         val played = _state.value?.playedMillis ?: 0
@@ -564,6 +616,7 @@ class TrainingSessionViewModel(
                 pendingDartCount = null,
                 fieldDraft = if (active.inputKind == InputKind.FieldPerDart) List(darts) { null } else emptyList(),
                 selectedFieldSlot = null,
+                pendingFieldSegment = null,
                 progress = active.progress,
                 resultUnit = active.resultUnit,
                 lowerIsBetter = active.lowerIsBetter,
