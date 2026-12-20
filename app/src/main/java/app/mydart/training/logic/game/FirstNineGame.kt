@@ -97,7 +97,7 @@ class FirstNineGame : TrainingGame<FirstNineState> {
             dartsThrown = darts,
             dartsCounted = darts,
             restBefore = state.rest,
-            restAfter = if (roundEnds) state.startRest else restAfter,
+            restAfter = restAfter,
             bust = bust,
         )
         return GameStep(next, visit)

@@ -39,6 +39,15 @@ class FirstNineGameTest {
     }
 
     @Test
+    fun `a checkout records the true rest of zero, not the reset rest of the next round`() {
+        var state = start(startRest = 170)
+        state = game.apply(state, VisitInput.Total(60, 3)).state
+        state = game.apply(state, VisitInput.Total(70, 3)).state
+        val step = game.apply(state, VisitInput.Total(40, 2))
+        assertEquals(0, step.visit.restAfter)
+    }
+
+    @Test
     fun `a bust keeps the rest and still counts darts toward the round`() {
         var state = start(plannedVisits = 3)
         state = game.apply(state, VisitInput.Bust(3)).state
