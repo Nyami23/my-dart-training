@@ -143,10 +143,11 @@ Beim manuellen Test im Emulator wurde ein Fehler gefunden und behoben:
 
 Tests: `AroundTheClockGameTest`, `BigSinglesGameTest`, `SingleChallengeGameTest`, `SwitchTrainingGameTest`,
 `GroupingGameTest`, `NumberMasterGameTest`, `PerfectRoundGameTest` (je eine Logikdatei pro Übung),
-`GameCatalogTest` (B1 bis B10 spielbar bzw. B8 nicht, Rekordrichtung). Manueller Test im Emulator: B9
-(Zwei-Tasten-Eingabe, Net-Zähler über mehrere Aufnahmen, Buchen), B7 (Zahlenauswahl, Feld-Erfassung,
-erfolgreiche Gruppe) und B10 (Zeitlimit-Anzeige, Pause/Fortsetzen) durchgespielt, siehe
-`protokoll/0.4.2-schritt-3.md`. B1, B3, B5 und B6 nur per Unit-Test geprüft, nicht manuell im Emulator.
+`GameCatalogTest` (B1 bis B10 spielbar bzw. B8 nicht, Rekordrichtung). Manueller Test im Emulator:
+alle sieben Übungen durchgespielt (B1 Zielwechsel nach einem Treffer, B3 Zielwechsel nach jedem Ziel
+unabhängig von Treffern, B5 festes Ziel über 99 Darts, B6 Ringwert statt echter Score, B9
+Zwei-Tasten-Eingabe und Net-Zähler, B7 Zahlenauswahl und Feld-Erfassung, B10 Zeitlimit-Anzeige),
+siehe `protokoll/0.4.2-schritt-3.md`.
 
 ## Entscheidungen
 
