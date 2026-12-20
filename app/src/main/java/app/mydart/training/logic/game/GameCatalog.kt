@@ -79,14 +79,41 @@ object GameCatalog {
             factory = GameFactory { ConsistencyGame() },
         ),
 
-        GameEntry("B1", "Around the Clock", SkillGroup.Singles),
-        GameEntry("B3", "Big Singles", SkillGroup.Singles),
-        GameEntry("B5", "Single Challenge", SkillGroup.Singles, GameSettings(plannedDarts = 99)),
-        GameEntry("B6", "Switch Training", SkillGroup.Singles),
-        GameEntry("B7", "Grouping", SkillGroup.Singles, GameSettings(plannedVisits = 33)),
+        GameEntry(
+            "B1", "Around the Clock", SkillGroup.Singles,
+            factory = GameFactory { AroundTheClockGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "B3", "Big Singles", SkillGroup.Singles,
+            factory = GameFactory { BigSinglesGame() },
+        ),
+        GameEntry(
+            "B5", "Single Challenge", SkillGroup.Singles,
+            GameSettings(target = SingleChallengeGame.DEFAULT_TARGET, plannedDarts = SingleChallengeGame.DEFAULT_DARTS),
+            factory = GameFactory { SingleChallengeGame() },
+        ),
+        GameEntry(
+            "B6", "Switch Training", SkillGroup.Singles,
+            GameSettings(plannedDarts = SwitchTrainingGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { SwitchTrainingGame() },
+        ),
+        GameEntry(
+            "B7", "Grouping", SkillGroup.Singles,
+            GameSettings(plannedVisits = GroupingGame.DEFAULT_VISITS),
+            factory = GameFactory { GroupingGame() },
+        ),
         GameEntry("B8", "Schwächste Singles", SkillGroup.Singles),
-        GameEntry("B9", "Number Master", SkillGroup.Singles),
-        GameEntry("B10", "Perfect Round", SkillGroup.Singles, GameSettings(timeLimitSeconds = 900)),
+        GameEntry(
+            "B9", "Number Master", SkillGroup.Singles,
+            factory = GameFactory { NumberMasterGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "B10", "Perfect Round", SkillGroup.Singles,
+            GameSettings(timeLimitSeconds = PerfectRoundGame.DEFAULT_TIME_LIMIT_SECONDS),
+            factory = GameFactory { PerfectRoundGame() },
+        ),
 
         GameEntry("C1", "Bob's 27", SkillGroup.Doubles),
         GameEntry("C2", "Around the Clock Doubles", SkillGroup.Doubles),
