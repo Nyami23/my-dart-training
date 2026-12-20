@@ -120,6 +120,14 @@
     <string name="game_info_first_nine">Zehn Durchgänge zu je 501. Ein Durchgang sind neun Darts: Gib je Aufnahme den Gesamtscore ein, oder bestätige bei einem früheren Checkout die geworfene Dartzahl. Der Durchgang setzt nach neun Darts oder einem Checkout zurück, je nachdem was zuerst eintritt.</string>
     <string name="game_info_consistency">Gib je Aufnahme den Gesamtscore ein. Fünf Treffer über dem Ziel in Folge heben es an, ein Fehlschlag senkt es. Die längste Serie zählt.</string>
     <string name="game_info_scoring_switch">Drei Darts auf ein wanderndes Ziel zwischen 20, 19 und 18. Gib je Dart den getroffenen Ring ein, oder Daneben, wenn er nicht im gezeigten Segment lag.</string>
+    <string name="game_info_around_the_clock">Das Ziel wandert von 1 bis 20 und zuletzt auf Bull. Jeder Ring der aktuellen Zahl zählt als Treffer. Eine Aufnahme sind immer drei Darts auf dieselbe Zahl; erst nach mindestens einem Treffer wechselt die nächste Aufnahme zur nächsten Zahl, sonst wiederholt sich dieselbe Zahl. Weniger Darts insgesamt ist besser.</string>
+    <string name="game_info_big_singles">Die Zielzahl läuft von 1 bis 20, je drei Darts. Nur das große Single zwischen Triple- und Doppelring zählt als Treffer, das kleine Single und jeder andere Ring zählen als Daneben.</string>
+    <string name="game_info_single_challenge">99 Darts auf eine gewählte Zahl. Beide Singleflächen, klein und groß, zählen als Treffer, jeder andere Ring als Daneben.</string>
+    <string name="game_info_switch_training">Drei Darts auf ein Ziel, das zwischen den Darts wechseln kann, aus 1 bis 20. Gib je Dart den getroffenen Ring ein, oder Daneben, wenn er nicht im gezeigten Segment lag. Gewertet wird nur der Ringwert (Einfach 1, Doppel 2, Triple 3), nicht der reale Punktwert.</string>
+    <string name="game_info_grouping">Drei Darts je Aufnahme. Gib für jeden Dart das genaue Feld ein. Eine Aufnahme gelingt, wenn alle drei zusammenpassen; wie genau, hängt von der gewählten Variante ab. Ein Fehlwurf als erster Dart ergibt nie eine erfolgreiche Gruppe.</string>
+    <string name="game_info_number_master">1 bis 20 und Bull, zehn Treffer netto je Ziel, bevor es weitergeht. Ein Treffer zählt +1, ein Fehlwurf −1; der Zähler darf negativ werden und bleibt über mehrere Aufnahmen erhalten, bis er zehn erreicht. Weniger Darts insgesamt ist besser.</string>
+    <string name="game_info_perfect_round">15 Minuten Zeitlimit. Drei zufällige Ziele werden angezeigt; triff sie in genau dieser Reihenfolge. Bei vollem Erfolg gibt es eine neue Kombination, bei jedem Fehler wiederholt sich dieselbe. Perfekte Aufnahmen zählen.</string>
+    <string name="game_time_remaining">Restzeit %1$s</string>
     <string name="game_progress">Dart %1$d von %2$d</string>
     <string name="game_visit">Aufnahme %1$d</string>
     <string name="game_hits">Treffer %1$d</string>
@@ -157,6 +165,8 @@
     <string name="unit_points">Punkte</string>
     <string name="unit_darts">Darts</string>
     <string name="unit_streak">Serie</string>
+    <string name="unit_groups">Gruppen</string>
+    <string name="unit_rounds">Runden</string>
 
     <string name="home_start_text_again">Such dir eine Übung aus und leg los.</string>
     <string name="home_records_empty">Noch keine Rekorde. Sie erscheinen nach deiner ersten abgeschlossenen Einheit.</string>

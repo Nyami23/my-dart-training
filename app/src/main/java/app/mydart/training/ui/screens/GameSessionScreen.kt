@@ -197,6 +197,13 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
                 state.progress.extra?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
+                state.remainingSeconds?.let {
+                    Text(
+                        stringResource(R.string.game_time_remaining, formatDuration(it * 1_000L)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                    )
+                }
             }
             Text(
                 text = state.progress.rest?.toString() ?: state.targets.joinToString(" "),
@@ -244,6 +251,15 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
         }
     }
 
+    // Ohne von außen vorgegebenes Ziel (z. B. B7) legt erst die Zahlenwahl fest, wohin der
+    // nächste Ringtastendruck zielt; ein wanderndes Ziel wie bei A10 oder B6 braucht das nicht.
+    if (inputKind == InputKind.FieldPerDart && target == null) {
+        AppCard {
+            Text(stringResource(R.string.game_target), style = MaterialTheme.typography.titleMedium)
+            NumberChips(selected = state.pendingFieldSegment, onSelect = viewModel::selectFieldNumber)
+        }
+    }
+
     when (inputKind) {
         InputKind.TotalScore -> TotalScoreKeys(state, viewModel)
         InputKind.FieldPerDart -> FieldKeys(viewModel)
@@ -269,6 +285,8 @@ private fun resultUnitLabel(unit: String?): String = when (unit) {
     "points" -> stringResource(R.string.unit_points)
     "darts" -> stringResource(R.string.unit_darts)
     "streak" -> stringResource(R.string.unit_streak)
+    "groups" -> stringResource(R.string.unit_groups)
+    "rounds" -> stringResource(R.string.unit_rounds)
     else -> unit.orEmpty()
 }
 
@@ -313,42 +331,54 @@ private fun DraftRow(state: TrainingSessionUiState, viewModel: TrainingSessionVi
     }
 }
 
+/**
+ * Die Tasten richten sich nach [TrainingSessionUiState.categoryOptions]: A2 bis A4 zeigen Treffer,
+ * beide Nachbarn und Fehlwurf, Übungen ohne Nachbarkonzept (z. B. B1, B3, B5, B9, B10) nur Treffer
+ * und Fehlwurf (docs/TRAINING_GAMES.md).
+ */
 @Composable
 private fun CategoryKeys(
     state: TrainingSessionUiState,
     target: Int?,
     viewModel: TrainingSessionViewModel,
 ) {
+    val options = state.categoryOptions
     val neighbours = target?.takeIf { it in 1..20 }?.let { DartBoard.neighboursOf(it) }
 
     // Treffer oben und über die ganze Breite: die mit Abstand häufigste Eingabe.
-    CategoryKey(
-        label = stringResource(R.string.category_hit),
-        hint = target?.toString(),
-        highlighted = true,
-        onClick = { viewModel.pressCategory(HitCategory.Hit) },
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.weight(1f)) {
-            CategoryKey(
-                label = stringResource(R.string.category_left),
-                hint = neighbours?.left?.toString(),
-                onClick = { viewModel.pressCategory(HitCategory.LeftNeighbour) },
-            )
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            CategoryKey(
-                label = stringResource(R.string.category_right),
-                hint = neighbours?.right?.toString(),
-                onClick = { viewModel.pressCategory(HitCategory.RightNeighbour) },
-            )
+    if (HitCategory.Hit in options) {
+        CategoryKey(
+            label = stringResource(R.string.category_hit),
+            hint = target?.toString(),
+            highlighted = true,
+            onClick = { viewModel.pressCategory(HitCategory.Hit) },
+        )
+    }
+    if (HitCategory.LeftNeighbour in options && HitCategory.RightNeighbour in options) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_left),
+                    hint = neighbours?.left?.toString(),
+                    onClick = { viewModel.pressCategory(HitCategory.LeftNeighbour) },
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_right),
+                    hint = neighbours?.right?.toString(),
+                    onClick = { viewModel.pressCategory(HitCategory.RightNeighbour) },
+                )
+            }
         }
     }
-    CategoryKey(
-        label = stringResource(R.string.category_other),
-        hint = null,
-        onClick = { viewModel.pressCategory(HitCategory.OtherMiss) },
-    )
+    if (HitCategory.OtherMiss in options) {
+        CategoryKey(
+            label = stringResource(R.string.category_other),
+            hint = null,
+            onClick = { viewModel.pressCategory(HitCategory.OtherMiss) },
+        )
+    }
 }
 
 @Composable
@@ -562,6 +592,13 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "A11" -> R.string.game_info_first_nine
     "A12" -> R.string.game_info_consistency
     "A10" -> R.string.game_info_scoring_switch
+    "B1" -> R.string.game_info_around_the_clock
+    "B3" -> R.string.game_info_big_singles
+    "B5" -> R.string.game_info_single_challenge
+    "B6" -> R.string.game_info_switch_training
+    "B7" -> R.string.game_info_grouping
+    "B9" -> R.string.game_info_number_master
+    "B10" -> R.string.game_info_perfect_round
     else -> null
 }
 

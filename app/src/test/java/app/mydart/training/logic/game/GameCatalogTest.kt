@@ -61,6 +61,22 @@ class GameCatalogTest {
     }
 
     @Test
+    fun `B1, B3, B5, B6, B7, B9 and B10 are playable, B8 waits for C6`() {
+        listOf("B1", "B3", "B5", "B6", "B7", "B9", "B10").forEach { id ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id ist nicht spielbar", entry!!.playable)
+        }
+        assertTrue("B8 sollte noch nicht spielbar sein", GameCatalog.find("B8")?.playable == false)
+    }
+
+    @Test
+    fun `B1 and B9 score fewer darts as the better result`() {
+        assertTrue(GameCatalog.find("B1")!!.lowerIsBetter)
+        assertTrue(GameCatalog.find("B9")!!.lowerIsBetter)
+    }
+
+    @Test
     fun `an unknown id is not found`() {
         assertNull(GameCatalog.find("Z9"))
     }
