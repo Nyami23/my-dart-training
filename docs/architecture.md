@@ -1,6 +1,9 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.4.0 (Schritt 1 von 4). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.4.1 (Schritt 2 von 4). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+
+### Versionsnummern in Phase "0.4.0"
+Die Roadmap-Phase "0.4.0" (Trainingseinheiten) ist in vier Schritte aufgeteilt. Schritt 1 war schon als Release `v0.4.0` veröffentlicht, bevor klar war, dass die Phase mehrere Schritte braucht. Deshalb bekommen die weiteren Schritte eigene, steigende Versionen: Schritt 2 ist `0.4.1`, Schritt 3 `0.4.2`, Schritt 4 `0.4.3`. Die Phase gilt erst mit `0.4.3` als vollständig abgeschlossen.
 
 ## Aufbau (0.4.0)
 ```
@@ -97,6 +100,29 @@ mit einem Speicher im Arbeitsspeicher und gestellter Uhr.
 Offen: Ein automatischer Migrationstest fehlt. Rooms `MigrationTestHelper` läuft nur auf einem Gerät
 oder mit Robolectric; beides ist in der CI heute nicht eingerichtet. Die Migration 1→2 wurde für
 diese Version von Hand im Emulator geprüft (siehe `protokoll/0.4.0-schritt-1.md`).
+
+## Restliche Scoring-Übungen (0.4.1, Schritt 2)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | A5 Highscore, A6 3001 Scoring, A10 Scoring Switch, A11 First Nine, A12 Konstanz | Rest von Kategorie A laut `ROADMAP.md`. |
+| Richtung des Rekords | `TrainingGame.lowerIsBetter: Boolean` (A6 = true, da weniger Darts besser ist) | Bisher war jeder Rekord "je höher, desto besser". A6 zählt die Darts bis 3001, dort ist weniger besser. Zieht sich durch `GameCatalog`, `TrainingRepository.bestResult`, `TrainingCatalogViewModel` und die SQL-Abfragen (`TrainingDao`: getrennte `bestResultMax`/`bestResultMin` statt eines einzigen `MAX`). |
+| Rekorde je Richtung | `TrainingDao.observeFinishedSessions()` liefert alle beendeten Einheiten, die Richtung entscheidet erst in `TrainingCatalogViewModel.bestPerGame`, welche davon der Rekord ist | Eine SQL-`MAX`-Abfrage kann die Richtung nicht pro Übung unterscheiden. Die Auswahl des besten Ergebnisses passiert deshalb in Kotlin, mit der Übung als Nachschlagewert aus dem Katalog. |
+| Eingabearten (neu) | `TotalScore` (A5, A6, A11, A12) und `FieldPerDart` (A10) zusätzlich zu `CategoryPerDart` | `TRAINING_GAMES.md` verlangt bei A5/A6/A11/A12 eine Gesamtsumme je Aufnahme (wie am Board üblich), bei A10 das tatsächlich getroffene Feld je Dart (für die Auswertung, ob das Zielfeld getroffen wurde). |
+| Bust-Eingabe | `VisitInput.Bust(darts: Int)` als eigener Eingabetyp, keine Sonderzahl | Ein Bust ist kein Score von 0, sondern ein eigenes Ereignis (siehe auch 0.3.0-Eintrag zu Bust). Eine eigene Taste verhindert Verwechslung mit einer echten Null-Aufnahme. |
+| Checkout-Dartzahl | `totalFinishesWithCheckout(state, total)` meldet der Oberfläche, dass vor dem Buchen nachgefragt werden muss, wie viele Darts (1 bis 3) zum Finish gebraucht wurden | Bei Gesamtscore-Eingabe weiß die App nicht, mit welchem Dart genau ausgecheckt wurde. Das wird aber für die Statistik gebraucht (z. B. Checkout-Quote, `STATISTICS.md`). |
+| Zufällige Zielfolge (A10) | Ziel je Aufnahme wird deterministisch aus `(Seed, Aufnahme-Nummer)` berechnet, kein veränderlicher Zufallszustand | Dieselbe Regelkopie liefert bei Rücknahme oder Fortsetzen nach Unterbrechung immer dieselbe Zielfolge, ohne dass der Zufallszustand extra gespeichert werden muss. Der Seed selbst liegt in `GameSettings.extras` (`GameExtras.SEED_KEY`), gesetzt aus der Uhrzeit beim Start der Einheit. |
+| Oberfläche je Eingabeart | `TotalScoreKeys` (Zifferntastatur mit Bust-Taste) und `FieldKeys` (Ring-Tastatur Triple/Single/Double/Miss) zusätzlich zur bestehenden `CategoryKeys` | Folgt demselben Bedienmuster wie die Testaufnahme (0.3.2): am Board tippt man eine Zahl, bei A10 geht es um das getroffene Feld, nicht um eine Summe. |
+| Umfang der UI | UI wurde im selben Schritt gebaut, nicht erst in einem späteren Teilschritt | Bewusste Entscheidung, damit Regeln und Bedienung zusammen geprüft werden können, bevor der Schritt als fertig gilt. |
+
+Beim manuellen Test im Emulator wurden zwei Fehler gefunden und behoben:
+- Die "Zielzahl 1 bis 20"-Auswahl auf dem Info-Bildschirm erschien fälschlich auch bei Übungen ohne Scheibenzahl als Ziel. Jetzt an `inputKind == CategoryPerDart` gebunden (A12 hat zwar auch ein `target`, aber als Punkteziel, keine Scheibenzahl).
+- Die Zifferntasten der Gesamtscore-Tastatur lagen ohne Gewichtung nebeneinander in einer Zeile und überlappten sich dadurch vollständig (nur ein Tipp-Ziel pro Zeile). Ursache: `CategoryKey` legt intern `Modifier.fillMaxWidth()` fest; ohne `Box(Modifier.weight(1f))`-Hülle um jede Taste in der Zeile bricht das Layout. Jetzt überall mit dieser Hülle versehen.
+
+Tests: `HighscoreGameTest`, `X01CountdownGameTest`, `FirstNineGameTest`, `ConsistencyGameTest`,
+`ScoringSwitchGameTest` (je eine Logikdatei pro Übung), `GameCatalogTest` (Spielbarkeit und Rekordrichtung),
+`VisitMappingTest` (Bust-Rekonstruktion), `TrainingCatalogViewModelTest` (Rekord nach Richtung). Manueller
+Test im Emulator: A6 (Scoring, Bust, Rücknahme, Fortsetzen nach Neustart) und A10 (Zielwechsel,
+Treffererkennung, Punkteberechnung, Rücknahme) durchgespielt, siehe `protokoll/0.4.1-schritt-2.md`.
 
 ## Entscheidungen
 
