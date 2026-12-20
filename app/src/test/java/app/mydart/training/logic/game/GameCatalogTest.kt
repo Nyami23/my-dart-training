@@ -10,8 +10,9 @@ import org.junit.Test
 class GameCatalogTest {
 
     @Test
-    fun `the catalog holds the 36 exercises of categories A to E`() {
-        assertEquals(36, GameCatalog.entries.size)
+    fun `the catalog holds the 34 exercises of categories A to E`() {
+        // A3 und A4 sind seit Issue #9 in A2 aufgegangen (siehe GameCatalog.kt).
+        assertEquals(34, GameCatalog.entries.size)
     }
 
     @Test
@@ -35,15 +36,19 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `A2 to A4 are playable and aim at their own number`() {
-        listOf("A2" to 20, "A3" to 19, "A4" to 18).forEach { (id, target) ->
-            val entry = GameCatalog.find(id)
-            assertNotNull("$id fehlt im Katalog", entry)
-            assertTrue("$id ist nicht spielbar", entry!!.playable)
-            assertEquals(target, entry.defaultSettings.target)
-            assertEquals(100, entry.defaultSettings.plannedDarts)
-            assertEquals(InputKind.CategoryPerDart, entry.factory!!.inputKind)
-        }
+    fun `A2 is playable with a free target and 100 darts`() {
+        val entry = GameCatalog.find("A2")
+        assertNotNull("A2 fehlt im Katalog", entry)
+        assertTrue("A2 ist nicht spielbar", entry!!.playable)
+        assertEquals(20, entry.defaultSettings.target)
+        assertEquals(100, entry.defaultSettings.plannedDarts)
+        assertEquals(InputKind.CategoryPerDart, entry.factory!!.inputKind)
+    }
+
+    @Test
+    fun `A3 and A4 no longer exist as separate entries`() {
+        assertNull(GameCatalog.find("A3"))
+        assertNull(GameCatalog.find("A4"))
     }
 
     @Test
@@ -85,6 +90,6 @@ class GameCatalogTest {
     fun `grouping keeps the order of the specification`() {
         val groups = GameCatalog.bySkill()
         assertEquals(SkillGroup.entries.toSet(), groups.keys)
-        assertEquals(listOf("A2", "A3", "A4"), groups[SkillGroup.Scoring]!!.take(3).map { it.id })
+        assertEquals(listOf("A2", "A5"), groups[SkillGroup.Scoring]!!.take(2).map { it.id })
     }
 }

@@ -5,7 +5,7 @@ Jede Phase endet mit einer installierbaren APK, Änderungsübersicht, Testprotok
 - 0.1.0 • Grundgerüst, zweisprachige Navigation und Dark Mode. Fünf Bereiche auf Telefon und Tablet erreichen.
 - 0.2.0 • Lokales Profil, Einstellungen und Datenbank. Profil nach Neustart unverändert.
 - 0.3.0 • Eingabe, Validierung und Spielgrundlagen. Eine Testaufnahme erfassen, korrigieren und zurücknehmen.
-- 0.4.0 • A–E, 36 Varianten. Erst A2 als vollständig spielbaren Ablauf abnehmen. Gemeinsame Rechenlogik für A6 und C9 bereits hier bereitstellen.
+- 0.4.0 • A–E, 34 Varianten. Erst A2 als vollständig spielbaren Ablauf abnehmen. Gemeinsame Rechenlogik für A6 und C9 bereits hier bereitstellen.
 - 0.5.0 • F, 13 Einträge. Routensuche und sämtliche Finishgrenzen testen.
 - 0.6.0 • G–I, 19 Einträge. Für G6 und G8 nötige Botlogik vorziehen. Für I7 und Schwächenmodule nötige Kennzahlen bereits beim jeweiligen Modul bereitstellen.
 - 0.7.0 • Vollständige Berichte, Heatmaps, Trends und Empfehlungen. Auswertung gegen feste Beispieldaten prüfen.

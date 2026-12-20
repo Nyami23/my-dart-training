@@ -43,7 +43,8 @@ class TrainingCatalogViewModelTest {
     @Test
     fun `the exercises are grouped by skill`() = runTest {
         val groups = state().groups
-        assertEquals(8, groups[SkillGroup.Scoring]?.size)
+        // A3 und A4 sind seit Issue #9 in A2 aufgegangen (sechs statt acht Einträge).
+        assertEquals(6, groups[SkillGroup.Scoring]?.size)
         assertEquals(9, groups[SkillGroup.Doubles]?.size)
         assertEquals(4, groups[SkillGroup.Bull]?.size)
     }
@@ -108,7 +109,7 @@ class TrainingCatalogViewModelTest {
     @Test
     fun `a running session is offered to continue`() = runTest {
         val id = repository.startSession(
-            TrainingSession(gameId = "A3", startedAt = 1, settings = GameSettings()),
+            TrainingSession(gameId = "A2", startedAt = 1, settings = GameSettings()),
         )
         assertEquals(id, state().running?.id)
 

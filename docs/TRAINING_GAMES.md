@@ -1,13 +1,11 @@
-# Spielkatalog · 68 IDs
+# Spielkatalog · 66 IDs
 ## A · Scoring
 Die Buchstaben und Lücken in der Nummerierung entsprechen der Auswahl. Eine Aufnahme umfasst bis zu drei Darts. Angaben gelten als Voreinstellungen. Für Übungen ohne festgelegte Länge oder Ende gilt als Vorschlag 33 Aufnahmen, bei Zielen bis zur Erfüllung. Für fehlende Zielvorgaben zunächst Auswahl beim Start verlangen. Jede Eingabe erfolgt nach der Aufnahme.
 
-### A2 · 100 Darts at 20
-100 Darts, zuletzt ein einzelner Dart. Jeder Treffer im Zahlensegment bringt einen Punkt unabhängig vom Ring. Eingabe Treffer, linker Nachbar, rechter Nachbar oder sonstiger Fehlwurf. Bei 20 sind 5 und 1 die Nachbarn. Für andere Zahlen Nachbarn aus der Boardreihenfolge bestimmen. Vergleich mit Durchschnitt und Rekord, Verlauf, Dauer und Fehlerverteilung. Ziele 1–20 frei wählbar.
-### A3 · 100 Darts at 19
-Regeln wie A2 mit Ziel 19. Eigene Vergleichsreihe je Ziel.
-### A4 · 100 Darts at 18
-Regeln wie A2 mit Ziel 18. Kein realer Score aus binären Treffern.
+### A2 · 100 Darts
+100 Darts, zuletzt ein einzelner Dart. Jeder Treffer im Zahlensegment bringt einen Punkt unabhängig vom Ring. Eingabe Treffer, linker Nachbar, rechter Nachbar oder sonstiger Fehlwurf. Bei 20 sind 5 und 1 die Nachbarn. Für andere Zahlen Nachbarn aus der Boardreihenfolge bestimmen. Vergleich mit Durchschnitt und Rekord, Verlauf, Dauer und Fehlerverteilung. Ziele 1–20 frei wählbar, Voreinstellung 20. Kein realer Score aus binären Treffern.
+
+Bis Version 0.4.2 standen 19 (A3) und 18 (A4) als eigene IDs mit sonst identischer Regel hier, wie bei den analogen Einzel-Übungen C4, D3 und E1 (je nur eine ID je Ring). Nach Issue #9 zu einem Eintrag zusammengelegt: eine Kachel, Zielzahl wird beim Start gewählt.
 ### A5 · Highscore
 33 Aufnahmen, 99 Darts. Vorab Gesamtscore oder Einzeldarts wählen. Höchste Summe gewinnt. Jede Aufnahme genau einer Scoreklasse zuordnen.
 ### A6 · 3001 Scoring

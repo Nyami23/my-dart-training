@@ -11,7 +11,7 @@ Keine Konten, Synchronisierung, Kamera, Sprachsteuerung, Werbung, Käufe, Teleme
 ### Leseschlüssel
 Die neun Markdown-Dateien bilden gemeinsam die Spezifikation vom 18.12.2026. Die PDF dient als Lesefassung. Anforderungen gelten für die Zielversion. „Optional“ bezeichnet eine spätere Erweiterung. „Vorschlag“ kennzeichnet eine ergänzte Entscheidung, die vor Umsetzung geändert werden kann. „Offen“ bezeichnet fehlende Festlegungen. Die Roadmap bestimmt die Reihenfolge.
 
-TRAINING_GAMES.md enthält 68 stabile IDs einschließlich Varianten, Rechner und Quiz. UI_UX.md beschreibt die Bedienung. STATISTICS.md regelt Berechnungen. TECHNICAL_SPECIFICATION.md behandelt Architektur und Daten. ROADMAP.md und ACCEPTANCE_TESTS.md steuern die Lieferung. CLAUDE.md und STARTPROMPT.md sind der Einstieg für Claude.
+TRAINING_GAMES.md enthält 66 stabile IDs einschließlich Varianten, Rechner und Quiz. UI_UX.md beschreibt die Bedienung. STATISTICS.md regelt Berechnungen. TECHNICAL_SPECIFICATION.md behandelt Architektur und Daten. ROADMAP.md und ACCEPTANCE_TESTS.md steuern die Lieferung. CLAUDE.md und STARTPROMPT.md sind der Einstieg für Claude.
 ## Übung, Plan und Wiederholung
 ### Übungen konfigurieren
 Jede Übung erhält eine Infoseite mit Ziel, Regeln, Wertung, Beispielaufnahme, Einstellungen, trainierten Fähigkeiten, Tipps, persönlichem Bestwert und bisheriger Anzahl. Geeignete Parameter ändern lassen, etwa Dart- und Rundenzahl, benötigte Treffer, Zielfelder, Reihenfolge, Zeit, Schwierigkeit und Ziel. Unsinnige Kombinationen mit Begründung sperren.

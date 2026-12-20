@@ -49,9 +49,11 @@ data class GameEntry(
 object GameCatalog {
 
     val entries: List<GameEntry> = listOf(
-        targetPractice("A2", "100 Darts at 20", 20),
-        targetPractice("A3", "100 Darts at 19", 19),
-        targetPractice("A4", "100 Darts at 18", 18),
+        // A3 und A4 waren bis Version 0.4.2 eigene Einträge mit Ziel 19 bzw. 18, aber dieselbe
+        // Regel wie A2 (TargetPracticeGame) und dasselbe freie Zielwahlfeld in der Oberfläche.
+        // Issue #9: zu einem Eintrag zusammengelegt, wie bei den analogen Übungen C4, D3 und E1,
+        // die auch nur eine ID je Ring haben. Siehe docs/architecture.md, "0.4.3 · Issue #9".
+        targetPractice("A2", "100 Darts", 20),
         GameEntry(
             "A5", "Highscore", SkillGroup.Scoring,
             GameSettings(plannedVisits = HighscoreGame.DEFAULT_VISITS),
