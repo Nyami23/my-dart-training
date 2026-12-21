@@ -45,6 +45,7 @@ import app.mydart.training.ui.theme.Accent
 import app.mydart.training.ui.theme.Background
 import app.mydart.training.ui.theme.InputSurface
 import app.mydart.training.ui.theme.Negative
+import app.mydart.training.ui.theme.TextPrimary
 import app.mydart.training.ui.theme.TextSecondary
 
 /** Höhe der Hinweiszeile, damit die Tasten beim Wechsel des Hinweises nicht springen. */
@@ -396,7 +397,9 @@ private fun CategoryKey(
         colors = if (highlighted) {
             ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Background)
         } else {
-            ButtonDefaults.buttonColors(containerColor = InputSurface)
+            // contentColor explizit setzen: InputSurface ist keiner der Theme-Rollen gleich, sonst
+            // bleibt der Text kontrastarm und die Taste wirkt wie deaktiviert (Issue #9).
+            ButtonDefaults.buttonColors(containerColor = InputSurface, contentColor = TextPrimary)
         },
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -586,7 +589,7 @@ private fun ResultSection(
  * Android-Ressourcen auskommt und für sich getestet werden kann.
  */
 private fun infoRes(gameId: String): Int? = when (gameId) {
-    "A2", "A3", "A4" -> R.string.game_info_target_practice
+    "A2" -> R.string.game_info_target_practice
     "A5" -> R.string.game_info_highscore
     "A6" -> R.string.game_info_x01_countdown
     "A11" -> R.string.game_info_first_nine

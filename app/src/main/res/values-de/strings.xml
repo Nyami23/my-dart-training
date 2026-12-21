@@ -139,8 +139,8 @@
     <string name="game_exit_text">Sie bleibt als beendet gespeichert und zählt nicht als Rekord.</string>
     <string name="game_exit_confirm">Beenden</string>
     <string name="game_exit_cancel">Weiterspielen</string>
-    <string name="game_book_now">Jetzt buchen</string>
-    <string name="game_booking_hint">Wird gleich gebucht, Dart antippen zum Ändern.</string>
+    <string name="game_book_now">Jetzt bestätigen</string>
+    <string name="game_booking_hint">Wird in 3 Sekunden automatisch bestätigt, Dart antippen zum Ändern.</string>
     <string name="game_undo">Zurücknehmen</string>
     <string name="game_dart_empty">–</string>
     <string name="game_total_empty">–</string>

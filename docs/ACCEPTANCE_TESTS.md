@@ -25,4 +25,4 @@ Diese Fälle beschreiben erwartetes Verhalten für die spätere App. Sie sind ke
 - T21 • Plan bei zu wenig Zeit kürzen, indem eine weniger wichtige Übung entfällt. Verpassten Termin einmal verschieben. Monatlicher Test bleibt trotz Niveauänderung identisch.
 - T22 • Zwei abgeschlossene Einheiten erzeugen genau eine aktuelle Sicherung. Schreibabbruch lässt letzte gültige Kopie bestehen. Beschädigte Sicherung vor Überschreiben ablehnen.
 - T23 • Sicherung auf zweitem Gerät importieren. Profil, Pläne, Sprache und Stichprobe historischer Ergebnisse vergleichen. Signiertes Update erhält alle Daten.
-- T24 • Alle 68 IDs einmalig im Katalog, je ein erfolgreicher und ein ungünstiger Verlauf pro ID als automatisierter Fall. Randwerte für Dartzahl, Undo, Ende und Neustart prüfen. Keine echten Nutzerdaten für Testfixtures.
+- T24 • Alle 66 IDs einmalig im Katalog, je ein erfolgreicher und ein ungünstiger Verlauf pro ID als automatisierter Fall. Randwerte für Dartzahl, Undo, Ende und Neustart prüfen. Keine echten Nutzerdaten für Testfixtures.

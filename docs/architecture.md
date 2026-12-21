@@ -149,6 +149,15 @@ unabhängig von Treffern, B5 festes Ziel über 99 Darts, B6 Ringwert statt echte
 Zwei-Tasten-Eingabe und Net-Zähler, B7 Zahlenauswahl und Feld-Erfassung, B10 Zeitlimit-Anzeige),
 siehe `protokoll/0.4.2-schritt-3.md`.
 
+## Issue #9: Bedienung und A2–A4 (0.4.3)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Tasten-Kontrast | `CategoryKey` setzt für nicht hervorgehobene Tasten (Nachbar, Fehlwurf, Ziffern) jetzt explizit `contentColor = TextPrimary` | `InputSurface` entspricht keiner Theme-Rolle, darum lieferte `contentColorFor(InputSurface)` keine passende Textfarbe. Der Text wirkte kontrastarm, die Taste wie deaktiviert. Nutzerfund, Issue #9. |
+| Wortlaut Bestätigen | `game_book_now` ("Book now"/"Jetzt buchen") → "Confirm now"/"Jetzt bestätigen"; `game_booking_hint` nennt jetzt die tatsächlichen 3 Sekunden (`BOOKING_DELAY_MILLIS`) | "Buchen" beschreibt für die spielende Person keinen erkennbaren Vorgang, "Bestätigen" passt zur Wirkung (Aufnahme wird übernommen). Nutzervorschlag, Issue #9. |
+| A2/A3/A4 zusammengelegt | Nur noch ein Katalogeintrag `A2` ("100 Darts", Ziel 1–20 frei wählbar, Voreinstellung 20). A3 und A4 entfallen als eigene IDs | A3 und A4 hatten dieselbe Regel wie A2 (`TargetPracticeGame`) und dieselbe freie Zielwahl in der Oberfläche — drei Kacheln für eine Übung. Die analogen Einzel-Übungen C4 (100 Darts at Double), D3 (100 Darts at Triple) und E1 (100 Darts at Bull) haben ebenfalls nur eine ID je Ring; A2–A4 war hier die Ausnahme. `TRAINING_GAMES.md` (jetzt 66 statt 68 IDs), `REQUIREMENTS.md`, `ROADMAP.md` (0.4.0: 34 statt 36 Varianten) und `ACCEPTANCE_TESTS.md` T24 entsprechend angepasst. Nutzerentscheidung nach Rückfrage, nicht Vorschlag. |
+
+Kein Datenverlust bei bestehenden Einheiten: `GameCatalog.find("A3")`/`"A4"` liefert jetzt `null`, was alle Aufrufstellen bereits vertragen (z. B. `bestPerGame` in `TrainingCatalogViewModel`, das bei unbekannter ID nur `lowerIsBetter = false` annimmt). Es gab keine Schemaänderung, daher keine Room-Migration nötig. Sollten auf einem Testgerät bereits Einheiten unter `gameId` "A3" oder "A4" liegen, bleiben sie in der Datenbank erhalten, tauchen aber nicht mehr unter einer eigenen Kachel auf — auf dem aktuellen Testgerät sind das laut Protokoll ausschließlich A2-Testläufe, A3/A4 wurden nie manuell gespielt.
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |

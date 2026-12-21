@@ -140,8 +140,8 @@
     <string name="game_exit_text">It stays saved as ended and will not count as a record.</string>
     <string name="game_exit_confirm">End session</string>
     <string name="game_exit_cancel">Keep playing</string>
-    <string name="game_book_now">Book now</string>
-    <string name="game_booking_hint">Booking shortly, tap a dart to change it.</string>
+    <string name="game_book_now">Confirm now</string>
+    <string name="game_booking_hint">Confirms automatically in 3 seconds, tap a dart to change it.</string>
     <string name="game_undo">Undo</string>
     <string name="game_dart_empty">–</string>
     <string name="game_total_empty">–</string>
