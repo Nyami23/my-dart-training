@@ -337,7 +337,10 @@ class TrainingSessionViewModel(
             if (current.phase != SessionPhase.Playing) return@change current
             val slot = current.selectedFieldSlot ?: current.fieldDraft.indexOfFirst { it == null }
             if (slot !in current.fieldDraft.indices) return@change current
-            val targetSegment = current.targets.getOrNull(slot)?.toIntOrNull() ?: current.pendingFieldSegment
+            // "Bull" ist keine Zahl: das Ziellabel von E6 für diesen Wurf (docs/TRAINING_GAMES.md, E6).
+            val targetLabel = current.targets.getOrNull(slot)
+            val targetSegment = targetLabel?.toIntOrNull()
+                ?: if (targetLabel == BULL_TARGET_LABEL) DartField.BULL_SEGMENT else current.pendingFieldSegment
             val field = if (multiplier == 0 || targetSegment == null) {
                 DartField.MISS
             } else {
@@ -687,6 +690,9 @@ class TrainingSessionViewModel(
 
         /** 180 ist der höchste Gesamtscore einer Aufnahme, drei Ziffern reichen damit immer. */
         private const val MAX_TOTAL_DIGITS = 3
+
+        /** Ziellabel für Bull-Darts bei wechselnden Zielen (E6, siehe BullSwitchTarget.Bull.label). */
+        const val BULL_TARGET_LABEL = "Bull"
 
         val Factory = viewModelFactory {
             initializer {

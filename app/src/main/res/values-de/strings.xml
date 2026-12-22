@@ -141,6 +141,10 @@
     <string name="game_info_triple_switch">Das Ziel wandert zufällig zwischen T20, T19 und T18, mit einer Wechselchance vor dem zweiten und dritten Dart. Für jeden Dart das tatsächliche Feld eingeben; nur ein echter Tripletreffer auf dem vorgegebenen Ziel zählt einen Punkt.</string>
     <string name="game_info_triple_lock">T20 abwärts bis T10. Sammle fünf Treffer auf jedem Triple, über beliebig viele Aufnahmen, indem du angibst, wie viele der drei Darts getroffen haben (0 bis 3). Sobald fünf Treffer erreicht sind, wechselt die Einheit zum nächsten Triple.</string>
     <string name="game_info_triple_challenge">99 Darts, kein festes Ziel. Für jeden Dart das tatsächliche Feld eingeben; jedes Triple von T10 bis T20 zählt einen Punkt.</string>
+    <string name="game_info_bull_practice">100 Darts auf das Bull. Für jeden Dart Miss, 25 (äußeres Bull) oder 50 (Bullseye) eingeben. Gewertet werden die echten Bullpunkte.</string>
+    <string name="game_info_bull_streak">60 Darts, zehn Leben. 25 und 50 zählen gleich viel und verlängern die Serie. Ein Fehlwurf kostet ein Leben und beendet die Serie; bei null Leben endet die Übung sofort.</string>
+    <string name="game_info_bull_scoring">60 Darts auf das Bull. Für jeden Dart Miss, 25 (äußeres Bull) oder 50 (Bullseye) eingeben. Ergebnis ist 25 je äußerem Bull plus 50 je Bullseye.</string>
+    <string name="game_info_bull_switch">33 Aufnahmen zu drei Darts. Alle drei Ziele der Aufnahme sind vorab sichtbar, im Wechsel aus sieben Kombinationen aus Zahlen, Bull, Triple und Doppel.</string>
     <string name="game_time_remaining">Restzeit %1$s</string>
     <string name="game_progress">Dart %1$d von %2$d</string>
     <string name="game_visit">Aufnahme %1$d</string>
@@ -168,6 +172,8 @@
     <string name="category_inner">Innen</string>
     <string name="category_outer">Außen</string>
     <string name="category_double">Doppel</string>
+    <string name="category_outer_bull">25</string>
+    <string name="category_bullseye">50</string>
 
     <string name="game_result_title">Einheit beendet</string>
     <string name="game_result_hits">%1$d von %2$d Darts getroffen</string>
@@ -178,6 +184,7 @@
     <string name="game_result_misses">Daneben: %1$d links, %2$d rechts, %3$d sonstige</string>
     <string name="game_result_misses_c4">Daneben: %1$d zu weit innen, %2$d zu weit außen, %3$d sonstige</string>
     <string name="game_result_misses_d3">Daneben: %1$d zu weit innen, %2$d zu weit außen, %3$d im Doppel, %4$d sonstige</string>
+    <string name="game_result_bull_breakdown">Bullseye: %1$d, äußeres Bull: %2$d, Daneben: %3$d</string>
     <string name="game_result_again">Nochmal spielen</string>
     <string name="game_result_done">Fertig</string>
 

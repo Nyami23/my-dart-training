@@ -142,6 +142,10 @@
     <string name="game_info_triple_switch">The target wanders randomly between T20, T19 and T18, with a chance to change before the second and third dart. Enter the actual field for each dart; only a true triple hit on the given target counts a point.</string>
     <string name="game_info_triple_lock">T20 down to T10. Collect five hits on each triple, over as many visits as it takes, by entering how many of the three darts hit (0 to 3). Once five hits are reached, the session moves on to the next triple.</string>
     <string name="game_info_triple_challenge">99 darts, no fixed target. Enter the actual field for each dart; every triple from T10 to T20 counts a point.</string>
+    <string name="game_info_bull_practice">100 darts, aimed at the bull. For each dart enter Miss, 25 (outer bull) or 50 (bullseye). The result is the real bull points.</string>
+    <string name="game_info_bull_streak">60 darts, ten lives. 25 and 50 count equally and extend the streak. A miss costs a life and ends the streak; the exercise ends immediately at zero lives.</string>
+    <string name="game_info_bull_scoring">60 darts, aimed at the bull. For each dart enter Miss, 25 (outer bull) or 50 (bullseye). The result is 25 per outer bull plus 50 per bullseye.</string>
+    <string name="game_info_bull_switch">33 visits of three darts. All three targets for the visit are shown in advance, cycling through seven combinations of numbers, bull, triple and double.</string>
     <string name="game_time_remaining">Time left %1$s</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
@@ -169,6 +173,8 @@
     <string name="category_inner">Inner</string>
     <string name="category_outer">Outer</string>
     <string name="category_double">Double</string>
+    <string name="category_outer_bull">25</string>
+    <string name="category_bullseye">50</string>
 
     <string name="game_result_title">Session finished</string>
     <string name="game_result_hits">%1$d of %2$d darts hit</string>
@@ -179,6 +185,7 @@
     <string name="game_result_misses">Misses: %1$d left, %2$d right, %3$d elsewhere</string>
     <string name="game_result_misses_c4">Misses: %1$d too far in, %2$d too far out, %3$d elsewhere</string>
     <string name="game_result_misses_d3">Misses: %1$d too far in, %2$d too far out, %3$d on the double, %4$d elsewhere</string>
+    <string name="game_result_bull_breakdown">Bullseye: %1$d, outer bull: %2$d, miss: %3$d</string>
     <string name="game_result_again">Play again</string>
     <string name="game_result_done">Done</string>
 

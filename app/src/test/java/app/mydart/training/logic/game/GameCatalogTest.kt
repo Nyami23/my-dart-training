@@ -129,6 +129,29 @@ class GameCatalogTest {
     }
 
     @Test
+    fun `E1, E4, E5 and E6 are playable`() {
+        listOf("E1", "E4", "E5", "E6").forEach { id ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id ist nicht spielbar", entry!!.playable)
+        }
+    }
+
+    @Test
+    fun `E1 and E5 score real bull points, E4 scores the longest streak`() {
+        assertEquals(InputKind.CategoryPerDart, GameCatalog.find("E1")!!.factory!!.inputKind)
+        assertEquals(InputKind.CategoryPerDart, GameCatalog.find("E5")!!.factory!!.inputKind)
+        assertEquals(InputKind.CategoryPerDart, GameCatalog.find("E4")!!.factory!!.inputKind)
+    }
+
+    @Test
+    fun `E6 cycles three darts over 33 planned visits`() {
+        val entry = GameCatalog.find("E6")!!
+        assertEquals(InputKind.FieldPerDart, entry.factory!!.inputKind)
+        assertEquals(33, entry.defaultSettings.plannedVisits)
+    }
+
+    @Test
     fun `an unknown id is not found`() {
         assertNull(GameCatalog.find("Z9"))
     }

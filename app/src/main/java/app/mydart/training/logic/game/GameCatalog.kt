@@ -195,10 +195,26 @@ object GameCatalog {
             factory = GameFactory { TripleChallengeGame() },
         ),
 
-        GameEntry("E1", "100 Darts at Bull", SkillGroup.Bull, GameSettings(plannedDarts = 100)),
-        GameEntry("E4", "Bull Streak", SkillGroup.Bull, GameSettings(plannedDarts = 60)),
-        GameEntry("E5", "Bull Scoring", SkillGroup.Bull, GameSettings(plannedDarts = 60)),
-        GameEntry("E6", "Bull Switch", SkillGroup.Bull, GameSettings(plannedVisits = 33)),
+        GameEntry(
+            "E1", "100 Darts at Bull", SkillGroup.Bull,
+            GameSettings(plannedDarts = BullPracticeGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { BullPracticeGame() },
+        ),
+        GameEntry(
+            "E4", "Bull Streak", SkillGroup.Bull,
+            GameSettings(plannedDarts = BullStreakGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { BullStreakGame() },
+        ),
+        GameEntry(
+            "E5", "Bull Scoring", SkillGroup.Bull,
+            GameSettings(plannedDarts = BullScoringGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { BullScoringGame() },
+        ),
+        GameEntry(
+            "E6", "Bull Switch", SkillGroup.Bull,
+            GameSettings(plannedVisits = BullSwitchGame.DEFAULT_PLANNED_VISITS),
+            factory = GameFactory { BullSwitchGame() },
+        ),
     )
 
     private val byId: Map<String, GameEntry> = entries.associateBy { it.id }
