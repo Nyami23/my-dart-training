@@ -158,6 +158,37 @@ siehe `protokoll/0.4.2-schritt-3.md`.
 
 Kein Datenverlust bei bestehenden Einheiten: `GameCatalog.find("A3")`/`"A4"` liefert jetzt `null`, was alle Aufrufstellen bereits vertragen (z. B. `bestPerGame` in `TrainingCatalogViewModel`, das bei unbekannter ID nur `lowerIsBetter = false` annimmt). Es gab keine Schemaänderung, daher keine Room-Migration nötig. Sollten auf einem Testgerät bereits Einheiten unter `gameId` "A3" oder "A4" liegen, bleiben sie in der Datenbank erhalten, tauchen aber nicht mehr unter einer eigenen Kachel auf — auf dem aktuellen Testgerät sind das laut Protokoll ausschließlich A2-Testläufe, A3/A4 wurden nie manuell gespielt.
 
+## Kategorie C: Doppeltraining (0.4.4, Schritt 4)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | C1 Bob's 27, C2 Around the Clock Doubles, C4 100 Darts at Double, C5 Lieblingsdoppel, C7 Doubles Lock, C9 Doppelketten, C10 3 Darts Doubles, C11 Double Pressure | Kategorie C laut `TRAINING_GAMES.md`, ohne C6. |
+| C6 verschoben | `GameEntry("C6", ...)` bleibt ohne `factory`, also nicht spielbar | C6 teilt sich laut Spezifikation dieselbe Datenmangel-Regel mit B8 (siehe `GameCatalog.kt`, Kommentar bei B8/C6). Beide bleiben zurückgestellt, bis diese Regel existiert. Nutzerentscheidung, nicht Vorschlag, wie schon bei B8 in 0.4.2. |
+| Neue Eingabeart `HitCount` | C1, C5, C7, C10 fragen pro Aufnahme nur, wie viele der drei Darts getroffen haben (`HitCountDraft`/`HitCountKeys`, Zahlen 0–3) statt jeden Dart einzeln zu erfassen | Die Spezifikation zählt bei diesen vier Übungen nur Trefferanzahl pro Aufnahme, nicht welcher Dart traf. `InputKind.HitCount` und `VisitInput.Hits` waren seit 0.4.0 in der Datenschicht vorbereitet, aber ohne Oberfläche. |
+| C4: Innen/Außen-Tasten | `CategoryKeys` bekommt eine zusätzliche Reihe (Innen, Außen) zwischen Treffer und den Nachbartasten, sichtbar nur wenn `categoryOptions` beide enthält | `HitCategory.InnerMiss`/`OuterMiss` existierten seit 0.4.0 für genau diesen Fall, die Oberfläche hat sie bisher nicht gelesen. Reihenfolge (Treffer, Innen, Außen, Links, Rechts, Daneben) folgt `TRAINING_GAMES.md`, C4. |
+| C9: `X01Rules` wiederverwendet | Doppelketten nutzt `X01Rules.evaluateDarts`/`FinishRule.DoubleOut` unverändert, nur mit wechselndem Rest statt festem Startscore | Dieselbe Bust-/Checkout-Logik wie bei A6 (3001 Scoring); ein zweites Regelmodul für "Scoren bis zum Doppel" wäre doppelte Logik für denselben Fachbegriff (`TECHNICAL_SPECIFICATION.md`). |
+| C9: Standardkette | 15 Durchgänge, Rest fällt reihum durch `[40, 36, 32, 28, 24, 16]` | Die Spezifikation nennt eine "fallende Kette von Resten", aber keine konkreten Zahlen. Werte liegen alle unter 170 (Double-Out ohne Finish-Tabelle sinnvoll) und wiederholen sich, damit auch bei 15 Durchgängen Abwechslung bleibt. Vorschlag. |
+| C9: Bonus-Dart bei Bull | Die Spezifikation erwähnt einen Bonus-Dart bei Bull-Finish nicht gesondert; `DartField` kennt Bull nur als Ziel 25 mit `isDouble` für Bull's Eye, kein eigener Bonus-Mechanismus | Vereinfachung: Bull wird wie jedes andere Doppel behandelt (`X01Rules` prüft nur `isDouble`). Vorschlag, dokumentiert auch im KDoc von `DoubleChainGame`. |
+| C11: Standardleiter | D20 → D16 → D10, 99 Darts Obergrenze | Die Spezifikation nennt "eine feste Leiter von Doppeln", aber keine Zahlen. Drei Stufen passen zum 99-Darts-Rahmen der übrigen B/C-Übungen mit Dart-Obergrenze (B5, B9). Vorschlag. |
+| C11: Auf/Ab-Regel | Mindestens ein Treffer in einer Aufnahme rückt eine Stufe auf, sonst eine Stufe zurück auf den Start (nicht nur eine Stufe runter) | Spezifikationstext: "sonst zurück auf Start". Erzwingt echten Druck statt eines langsamen Abstiegs. |
+| C5: Standardliste | 20, 16, 8, 10, 4 | Die Spezifikation lässt die Auswahl der "Lieblingsdoppel" offen; eine feste Vorgabe ist nötig, solange es keine Oberfläche zum Einstellen eigener Listen gibt (kommt mit den Favoriten/Einstellungen einer späteren Version). Vorschlag. |
+| C7: Trefferzahl pro Doppel | 3 Treffer pro Doppel, in beliebig vielen Aufnahmen gesammelt (`HITS_NEEDED = 3`) | Spezifikation: "Sammle drei Treffer auf jedem Doppel". Die Anzeige `extra` zeigt den Fortschritt je Doppel (z. B. "D1 · 1/3"). |
+
+Beim manuellen Test im Emulator wurden keine neuen Fehler gefunden. Eine vorbestehende Kopfzeilen-Beschriftung
+fiel dabei auf: Für alle `CategoryPerDart`-Übungen (auch B1, seit 0.4.2) zeigt die laufende Aufnahme-Kopfzeile
+immer "Hits N" an, auch wenn `resultUnit` z. B. "darts" ist (B1, C2, C11) — die Zahl selbst
+(`progress.value`) ist dabei korrekt (z. B. geworfene Darts), nur die Beschriftung passt nicht zum Einheitennamen.
+Da dieses Verhalten unverändert aus 0.4.2 übernommen wird und kein neuer Fehler dieses Schritts ist, bleibt es
+hier unangetastet; Korrektur wäre ein eigener, kategorieübergreifender Schritt.
+
+Tests: `BobsTwentySevenGameTest`, `AroundTheClockDoublesGameTest`, `DoublePracticeGameTest`,
+`FavouriteDoublesGameTest`, `DoublesLockGameTest`, `DoublesTourGameTest`, `DoublePressureGameTest`,
+`DoubleChainGameTest` (je eine Logikdatei pro Übung), `GameCatalogTest` (C1–C11 spielbar bzw. C6 nicht,
+Rekordrichtung), `TrainingSessionViewModelTest` (HitCount-Entwurf und Buchung). Manueller Test im Emulator:
+alle acht Übungen durchgespielt (C1 Zielwechsel D1→D2 nach Trefferzahl, C5 Standardliste 20→16, C7
+Trefferzähler je Doppel, C10 Zielwechsel unabhängig von Treffern, C4 Innen/Außen-Tasten, C9 Bust-Erkennung
+über `X01Rules`, C11 Leiteraufstieg nach Treffer, C2 Wiederholung bei null Treffern), siehe
+`protokoll/0.4.4-kategorie-c.md`.
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |
