@@ -188,7 +188,9 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
                     color = TextSecondary,
                 )
                 Text(
-                    text = if (inputKind == InputKind.CategoryPerDart) {
+                    text = if (inputKind == InputKind.CategoryPerDart ||
+                        (inputKind == InputKind.HitCount && state.resultUnit == "hits")
+                    ) {
                         stringResource(R.string.game_hits, state.progress.value)
                     } else {
                         "${state.progress.value} ${resultUnitLabel(state.resultUnit)}"
@@ -234,6 +236,7 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
         when (inputKind) {
             InputKind.TotalScore -> TotalDraft(state)
             InputKind.FieldPerDart -> FieldDraftRow(state, viewModel)
+            InputKind.HitCount -> HitCountDraft(state, viewModel)
             else -> DraftRow(state, viewModel)
         }
         Box(modifier = Modifier.height(HintHeight)) {
@@ -264,6 +267,7 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
     when (inputKind) {
         InputKind.TotalScore -> TotalScoreKeys(state, viewModel)
         InputKind.FieldPerDart -> FieldKeys(viewModel)
+        InputKind.HitCount -> HitCountKeys(state, viewModel)
         else -> CategoryKeys(state, target, viewModel)
     }
 
@@ -333,9 +337,9 @@ private fun DraftRow(state: TrainingSessionUiState, viewModel: TrainingSessionVi
 }
 
 /**
- * Die Tasten richten sich nach [TrainingSessionUiState.categoryOptions]: A2 bis A4 zeigen Treffer,
- * beide Nachbarn und Fehlwurf, Übungen ohne Nachbarkonzept (z. B. B1, B3, B5, B9, B10) nur Treffer
- * und Fehlwurf (docs/TRAINING_GAMES.md).
+ * Die Tasten richten sich nach [TrainingSessionUiState.categoryOptions]: A2 zeigt Treffer, beide
+ * Nachbarn und Fehlwurf, C4 zusätzlich innen und außen, Übungen ohne Nachbarkonzept (z. B. B1, B3,
+ * B5, B9, B10, C2, C10, C11) nur Treffer und Fehlwurf (docs/TRAINING_GAMES.md).
  */
 @Composable
 private fun CategoryKeys(
@@ -354,6 +358,24 @@ private fun CategoryKeys(
             highlighted = true,
             onClick = { viewModel.pressCategory(HitCategory.Hit) },
         )
+    }
+    if (HitCategory.InnerMiss in options && HitCategory.OuterMiss in options) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_inner),
+                    hint = null,
+                    onClick = { viewModel.pressCategory(HitCategory.InnerMiss) },
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_outer),
+                    hint = null,
+                    onClick = { viewModel.pressCategory(HitCategory.OuterMiss) },
+                )
+            }
+        }
     }
     if (HitCategory.LeftNeighbour in options && HitCategory.RightNeighbour in options) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -524,6 +546,38 @@ private fun FieldKeys(viewModel: TrainingSessionViewModel) {
     )
 }
 
+// --- Trefferzahl-Eingabe (C1, C5, C7, C10) -------------------------------------------------------
+
+@Composable
+private fun HitCountDraft(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = state.hitCountDraft?.toString() ?: stringResource(R.string.game_dart_empty),
+            style = MaterialTheme.typography.displaySmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (state.hitCountDraft != null) {
+            TextButton(onClick = viewModel::bookNow) { Text(stringResource(R.string.game_book_now)) }
+        }
+    }
+}
+
+@Composable
+private fun HitCountKeys(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        (0..state.maxHitCount).forEach { count ->
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = count.toString(),
+                    hint = null,
+                    highlighted = count == state.hitCountDraft,
+                    onClick = { viewModel.pressHitCount(count) },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ResultSection(
     state: TrainingSessionUiState,
@@ -547,7 +601,9 @@ private fun ResultSection(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        if (state.inputKind == InputKind.CategoryPerDart) {
+        // C1, C5, C7 und C10 zählen Treffer wie A2, aber ohne Einordnung je Dart (InputKind.HitCount):
+        // Die Fehlerverteilung darunter braucht eine Kategorie je Dart und bleibt deshalb bei ihnen aus.
+        if (state.inputKind == InputKind.CategoryPerDart || state.resultUnit == "hits") {
             Text(stringResource(R.string.game_result_hits, result, darts))
             if (darts > 0) {
                 Text(
@@ -555,15 +611,30 @@ private fun ResultSection(
                     color = TextSecondary,
                 )
             }
-            Text(
-                stringResource(
-                    R.string.game_result_misses,
-                    counts[HitCategory.LeftNeighbour] ?: 0,
-                    counts[HitCategory.RightNeighbour] ?: 0,
-                    counts[HitCategory.OtherMiss] ?: 0,
-                ),
-                color = TextSecondary,
-            )
+            if (state.inputKind == InputKind.CategoryPerDart) {
+                // C4 kennt innen/außen statt der Nachbarfelder (docs/TRAINING_GAMES.md, C4).
+                if (HitCategory.InnerMiss in state.categoryOptions) {
+                    Text(
+                        stringResource(
+                            R.string.game_result_misses_c4,
+                            counts[HitCategory.InnerMiss] ?: 0,
+                            counts[HitCategory.OuterMiss] ?: 0,
+                            counts[HitCategory.OtherMiss] ?: 0,
+                        ),
+                        color = TextSecondary,
+                    )
+                } else {
+                    Text(
+                        stringResource(
+                            R.string.game_result_misses,
+                            counts[HitCategory.LeftNeighbour] ?: 0,
+                            counts[HitCategory.RightNeighbour] ?: 0,
+                            counts[HitCategory.OtherMiss] ?: 0,
+                        ),
+                        color = TextSecondary,
+                    )
+                }
+            }
         } else {
             Text(resultUnitLabel(state.resultUnit), color = TextSecondary)
         }
@@ -602,6 +673,14 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "B7" -> R.string.game_info_grouping
     "B9" -> R.string.game_info_number_master
     "B10" -> R.string.game_info_perfect_round
+    "C1" -> R.string.game_info_bobs27
+    "C2" -> R.string.game_info_around_the_clock_doubles
+    "C4" -> R.string.game_info_double_practice
+    "C5" -> R.string.game_info_favourite_doubles
+    "C7" -> R.string.game_info_doubles_lock
+    "C9" -> R.string.game_info_double_chain
+    "C10" -> R.string.game_info_doubles_tour
+    "C11" -> R.string.game_info_double_pressure
     else -> null
 }
 
@@ -616,8 +695,8 @@ private fun HitCategory.labelRes(): Int = when (this) {
     HitCategory.LeftNeighbour -> R.string.category_left
     HitCategory.RightNeighbour -> R.string.category_right
     HitCategory.OtherMiss -> R.string.category_other
-    HitCategory.InnerMiss -> R.string.category_other
-    HitCategory.OuterMiss -> R.string.category_other
+    HitCategory.InnerMiss -> R.string.category_inner
+    HitCategory.OuterMiss -> R.string.category_outer
 }
 
 @Composable

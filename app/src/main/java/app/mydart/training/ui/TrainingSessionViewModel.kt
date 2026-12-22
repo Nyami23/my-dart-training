@@ -74,6 +74,10 @@ data class TrainingSessionUiState(
      * vorgegebenes Ziel kennt (z. B. B7: freie Zahlenwahl statt eines wandernden Ziels).
      */
     val pendingFieldSegment: Int? = null,
+    /** Gewählte Trefferzahl bei [InputKind.HitCount], noch nicht gebucht. Null heißt: noch keine Auswahl. */
+    val hitCountDraft: Int? = null,
+    /** Höchste wählbare Trefferzahl bei [InputKind.HitCount], sonst ohne Bedeutung. */
+    val maxHitCount: Int = 0,
     val progress: GameProgress = GameProgress(0, 0, null),
     /** Maßeinheit des Ergebnisses, etwa "points" oder "darts" (siehe [InputKind]-Regelmodule). */
     val resultUnit: String? = null,
@@ -105,7 +109,7 @@ data class TrainingSessionUiState(
     /** Ob gerade etwas eingegeben ist, das "Zurücknehmen" zuerst verwerfen würde. */
     val hasOpenDraft: Boolean
         get() = draft.any { it != null } || fieldDraft.any { it != null } ||
-            totalDraft.isNotEmpty() || pendingDartCount != null
+            totalDraft.isNotEmpty() || pendingDartCount != null || hitCountDraft != null
 
     /** Wie oft jede Einordnung vorkam, über die ganze Einheit. */
     fun categoryCounts(): Map<HitCategory, Int> =
@@ -345,11 +349,25 @@ class TrainingSessionViewModel(
         scheduleFieldBookingIfComplete()
     }
 
+    // --- Trefferzahl-Eingabe (C1, C5, C7, C10, E5) -------------------------------------------------
+
+    /** Wählt die Trefferzahl dieser Aufnahme (0 bis [TrainingSessionUiState.maxHitCount]). */
+    fun pressHitCount(count: Int) {
+        cancelBooking()
+        change { current ->
+            if (current.phase != SessionPhase.Playing) return@change current
+            if (count !in 0..current.maxHitCount) return@change current
+            current.copy(hitCountDraft = count)
+        }
+        scheduleHitCountBookingIfComplete()
+    }
+
     /** Bucht sofort, ohne die Korrekturzeit abzuwarten. */
     fun bookNow() {
         cancelBooking()
         when (_state.value?.inputKind) {
             InputKind.FieldPerDart -> bookFields()
+            InputKind.HitCount -> bookHits()
             else -> book()
         }
     }
@@ -373,6 +391,10 @@ class TrainingSessionViewModel(
         }
         if (current.pendingDartCount != null || current.totalDraft.isNotEmpty()) {
             change { it.copy(pendingDartCount = null, totalDraft = "", totalError = null) }
+            return
+        }
+        if (current.hitCountDraft != null) {
+            change { it.copy(hitCountDraft = null) }
             return
         }
         val active = runner ?: return
@@ -475,6 +497,17 @@ class TrainingSessionViewModel(
         }
     }
 
+    private fun scheduleHitCountBookingIfComplete() {
+        cancelBooking()
+        val current = _state.value ?: return
+        if (current.hitCountDraft == null) return
+        change { it.copy(bookingPending = true) }
+        bookingJob = viewModelScope.launch {
+            delay(bookingDelayMillis)
+            bookHits()
+        }
+    }
+
     private fun cancelBooking() {
         bookingJob?.cancel()
         bookingJob = null
@@ -536,6 +569,13 @@ class TrainingSessionViewModel(
         val active = runner ?: return
         if (!current.fieldDraftComplete) return
         persistVisit(active, VisitInput.Fields(current.fieldDraft))
+    }
+
+    private fun bookHits() {
+        val current = _state.value ?: return
+        val active = runner ?: return
+        val count = current.hitCountDraft ?: return
+        persistVisit(active, VisitInput.Hits(count, active.dartsInNextVisit))
     }
 
     /** Wertet eine Eingabe aus, speichert die Aufnahme und aktualisiert die Oberfläche. */
@@ -617,6 +657,8 @@ class TrainingSessionViewModel(
                 fieldDraft = if (active.inputKind == InputKind.FieldPerDart) List(darts) { null } else emptyList(),
                 selectedFieldSlot = null,
                 pendingFieldSegment = null,
+                hitCountDraft = null,
+                maxHitCount = darts,
                 progress = active.progress,
                 resultUnit = active.resultUnit,
                 lowerIsBetter = active.lowerIsBetter,

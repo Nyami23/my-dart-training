@@ -117,15 +117,49 @@ object GameCatalog {
             factory = GameFactory { PerfectRoundGame() },
         ),
 
-        GameEntry("C1", "Bob's 27", SkillGroup.Doubles),
-        GameEntry("C2", "Around the Clock Doubles", SkillGroup.Doubles),
-        GameEntry("C4", "100 Darts at Double", SkillGroup.Doubles, GameSettings(target = 20, plannedDarts = 100)),
-        GameEntry("C5", "Lieblingsdoppel", SkillGroup.Doubles),
+        GameEntry(
+            "C1", "Bob's 27", SkillGroup.Doubles,
+            factory = GameFactory { BobsTwentySevenGame() },
+        ),
+        GameEntry(
+            "C2", "Around the Clock Doubles", SkillGroup.Doubles,
+            factory = GameFactory { AroundTheClockDoublesGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "C4", "100 Darts at Double", SkillGroup.Doubles,
+            GameSettings(target = DoublePracticeGame.DEFAULT_TARGET, plannedDarts = DoublePracticeGame.DEFAULT_DARTS),
+            factory = GameFactory { DoublePracticeGame() },
+        ),
+        GameEntry(
+            "C5", "Lieblingsdoppel", SkillGroup.Doubles,
+            factory = GameFactory { FavouriteDoublesGame() },
+        ),
+        // C6 wartet auf die 30-Tage-Schwächenauswertung aus Doppel- und Checkouttraining, die erst
+        // mit den für 0.6.0 geplanten Schwächenmodulen entsteht (docs/ROADMAP.md). B8 teilt dieselbe
+        // Regel und bleibt deshalb ebenfalls zurückgestellt (siehe GameEntry "B8" oben).
         GameEntry("C6", "Schwächste Doppel", SkillGroup.Doubles),
-        GameEntry("C7", "Doubles Lock", SkillGroup.Doubles),
-        GameEntry("C9", "Doppelketten", SkillGroup.Doubles, GameSettings(plannedVisits = 15)),
-        GameEntry("C10", "3 Darts Doubles", SkillGroup.Doubles),
-        GameEntry("C11", "Double Pressure", SkillGroup.Doubles, GameSettings(plannedDarts = 99)),
+        GameEntry(
+            "C7", "Doubles Lock", SkillGroup.Doubles,
+            factory = GameFactory { DoublesLockGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "C9", "Doppelketten", SkillGroup.Doubles,
+            GameSettings(plannedVisits = DoubleChainGame.ROUNDS),
+            factory = GameFactory { DoubleChainGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "C10", "3 Darts Doubles", SkillGroup.Doubles,
+            factory = GameFactory { DoublesTourGame() },
+        ),
+        GameEntry(
+            "C11", "Double Pressure", SkillGroup.Doubles,
+            GameSettings(plannedDarts = DoublePressureGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { DoublePressureGame() },
+            lowerIsBetter = true,
+        ),
 
         GameEntry("D1", "Around the Clock Triples", SkillGroup.Triples),
         GameEntry("D3", "100 Darts at Triple", SkillGroup.Triples, GameSettings(target = 20, plannedDarts = 100)),
