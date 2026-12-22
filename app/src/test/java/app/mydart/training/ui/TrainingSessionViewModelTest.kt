@@ -303,4 +303,36 @@ class TrainingSessionViewModelTest {
         assertEquals(listOf("19"), state.targets)
         assertEquals(19, repository.sessions.value.single().settings.target)
     }
+
+    // --- Trefferzahl-Eingabe (C1, C5, C7, C10) ---------------------------------------------------
+
+    @Test
+    fun `a hit count is booked and counted`() = runTest {
+        viewModel.open("C5")
+        viewModel.startSession()
+        assertEquals(3, state.maxHitCount)
+
+        viewModel.pressHitCount(2)
+        assertEquals(2, state.progress.value)
+        assertEquals(2, state.visitNumber)
+        assertNull(state.hitCountDraft)
+
+        val visit = repository.visitRows.value.single()
+        assertEquals(2, visit.value)
+        assertEquals(3, visit.dartsThrown)
+    }
+
+    @Test
+    fun `undo clears a chosen hit count before it is booked`() = runTest {
+        viewModel = TrainingSessionViewModel(repository, clock, bookingDelayMillis = 10_000)
+        viewModel.open("C5")
+        viewModel.startSession()
+
+        viewModel.pressHitCount(1)
+        assertEquals(1, state.hitCountDraft)
+        viewModel.undo()
+
+        assertNull(state.hitCountDraft)
+        assertTrue(repository.visitRows.value.isEmpty())
+    }
 }

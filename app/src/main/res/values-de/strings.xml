@@ -127,6 +127,14 @@
     <string name="game_info_grouping">Drei Darts je Aufnahme. Gib für jeden Dart das genaue Feld ein. Eine Aufnahme gelingt, wenn alle drei zusammenpassen; wie genau, hängt von der gewählten Variante ab. Ein Fehlwurf als erster Dart ergibt nie eine erfolgreiche Gruppe.</string>
     <string name="game_info_number_master">1 bis 20 und Bull, zehn Treffer netto je Ziel, bevor es weitergeht. Ein Treffer zählt +1, ein Fehlwurf −1; der Zähler darf negativ werden und bleibt über mehrere Aufnahmen erhalten, bis er zehn erreicht. Weniger Darts insgesamt ist besser.</string>
     <string name="game_info_perfect_round">15 Minuten Zeitlimit. Drei zufällige Ziele werden angezeigt; triff sie in genau dieser Reihenfolge. Bei vollem Erfolg gibt es eine neue Kombination, bei jedem Fehler wiederholt sich dieselbe. Perfekte Aufnahmen zählen.</string>
+    <string name="game_info_bobs27">Die Zielzahl läuft über D1 bis D20 und zuletzt Bull, je drei Darts. Der Score beginnt bei 27. Gib ein, wie viele der drei Darts getroffen haben (0 bis 3): Treffer zählen so oft den Doppelwert dazu, eine Aufnahme ohne Treffer zieht einmal den Doppelwert ab. Fällt der Score unter null, endet die Einheit.</string>
+    <string name="game_info_around_the_clock_doubles">Das Ziel läuft von D20 abwärts bis D1 und zuletzt Bull. Eine Aufnahme sind immer drei Darts auf dasselbe Doppel; erst nach mindestens einem Treffer wechselt die nächste Aufnahme zum nächsten Doppel, sonst wiederholt sich dasselbe Doppel. Nach 15 erfolglosen Darts auf demselben Doppel zählt es als verfehlt, und die Einheit geht trotzdem weiter. Weniger Darts insgesamt ist besser.</string>
+    <string name="game_info_double_practice">100 Darts auf ein gewähltes Doppel, voreingestellt D20. Gib für jeden Dart ein, ob er getroffen hat, zu weit innen oder außen lag, im linken oder rechten Nachbarn lag oder sonst daneben ging.</string>
+    <string name="game_info_favourite_doubles">Eine eigene Liste von Doppeln in fester Reihenfolge, je drei Darts. Gib ein, wie viele der drei Darts getroffen haben (0 bis 3).</string>
+    <string name="game_info_doubles_lock">D1 bis D20 und Bull. Sammle je Doppel drei Treffer, über so viele Aufnahmen wie nötig, indem du eingibst, wie viele der drei Darts getroffen haben (0 bis 3). Sind drei Treffer erreicht, geht es zum nächsten Doppel weiter.</string>
+    <string name="game_info_double_chain">Eine Kette sinkender Reste, voreingestellt 40 abwärts bis 16. Gib für jeden Dart das tatsächlich getroffene Feld ein, wie in einem echten Leg mit Double Out; eine Aufnahme ohne Finish behält den Rest und geht in der nächsten Aufnahme weiter. Nach einem Finish beginnt das nächste Kettenglied mit seinem eigenen Rest.</string>
+    <string name="game_info_doubles_tour">D1 bis D20 und Bull, je drei Darts, nur statistische Auswertung. Gib ein, wie viele der drei Darts getroffen haben (0 bis 3); das Ziel wechselt danach immer zum nächsten Doppel.</string>
+    <string name="game_info_double_pressure">Eine feste Leiter von Doppeln, voreingestellt D20/D16/D10. Mindestens ein Treffer je Aufnahme bringt eine Stufe weiter, sonst geht es eine Stufe zurück bis zur ersten Stufe. Die Einheit endet bei Erfolg oder nach 99 Darts, je nachdem was zuerst eintritt.</string>
     <string name="game_time_remaining">Restzeit %1$s</string>
     <string name="game_progress">Dart %1$d von %2$d</string>
     <string name="game_visit">Aufnahme %1$d</string>
@@ -151,6 +159,8 @@
     <string name="category_left">Links</string>
     <string name="category_right">Rechts</string>
     <string name="category_other">Daneben</string>
+    <string name="category_inner">Innen</string>
+    <string name="category_outer">Außen</string>
 
     <string name="game_result_title">Einheit beendet</string>
     <string name="game_result_hits">%1$d von %2$d Darts getroffen</string>
@@ -159,6 +169,7 @@
     <string name="game_result_record_old">Bisheriger Rekord: %1$d</string>
     <string name="game_result_duration">Dauer %1$s</string>
     <string name="game_result_misses">Daneben: %1$d links, %2$d rechts, %3$d sonstige</string>
+    <string name="game_result_misses_c4">Daneben: %1$d zu weit innen, %2$d zu weit außen, %3$d sonstige</string>
     <string name="game_result_again">Nochmal spielen</string>
     <string name="game_result_done">Fertig</string>
 

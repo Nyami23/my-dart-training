@@ -128,6 +128,14 @@
     <string name="game_info_grouping">Three darts per visit. Enter the exact field for each dart. A visit succeeds when all three group together; how, depends on the chosen variant. A miss on the first dart never counts as a successful group.</string>
     <string name="game_info_number_master">1 to 20 and bull, ten net hits per target before moving on. A hit adds one, a miss subtracts one; the counter can go negative and carries over across visits until it reaches ten. Fewer darts overall is better.</string>
     <string name="game_info_perfect_round">A 15 minute time limit. Three random targets are shown; hit them in exact order. A full success draws a new combination, any miss repeats the same one. Perfect visits count.</string>
+    <string name="game_info_bobs27">The target steps through D1 to D20 and then bull, three darts each. Score starts at 27. Enter how many of the three darts hit (0 to 3): hits add that many times the double value, a visit with no hit subtracts the double value once. Falling below zero ends the session.</string>
+    <string name="game_info_around_the_clock_doubles">The target steps down from D20 to D1 and then bull. A visit always throws three darts at the same double; it only moves on once a visit lands at least one hit, otherwise the same double repeats. After 15 missed darts on the same double it counts as missed and the session moves on anyway. Fewer darts overall is better.</string>
+    <string name="game_info_double_practice">100 darts at a chosen double, D20 by default. For each dart enter whether it hit, went too far in, too far out, into the left or right neighbour, or missed elsewhere.</string>
+    <string name="game_info_favourite_doubles">Your own list of doubles, in a fixed order, three darts each. Enter how many of the three darts hit (0 to 3).</string>
+    <string name="game_info_doubles_lock">D1 to D20 and bull. Collect three hits on each double, over as many visits as it takes, by entering how many of the three darts hit (0 to 3). Once three hits are reached, the session moves on to the next double.</string>
+    <string name="game_info_double_chain">A chain of falling rests, 40 down to 16 by default. Enter the actual field for each dart, as in a real leg with double out; a visit that does not finish keeps the rest and continues on the next visit. After a chain link finishes, the next one starts at its own rest.</string>
+    <string name="game_info_doubles_tour">D1 to D20 and bull, three darts each, statistics only. Enter how many of the three darts hit (0 to 3); the target always moves on to the next double.</string>
+    <string name="game_info_double_pressure">A fixed ladder of doubles, D20/D16/D10 by default. At least one hit in a visit moves up one step, otherwise one step back down to the start. The session ends on success or after 99 darts, whichever comes first.</string>
     <string name="game_time_remaining">Time left %1$s</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
@@ -152,6 +160,8 @@
     <string name="category_left">Left</string>
     <string name="category_right">Right</string>
     <string name="category_other">Miss</string>
+    <string name="category_inner">Inner</string>
+    <string name="category_outer">Outer</string>
 
     <string name="game_result_title">Session finished</string>
     <string name="game_result_hits">%1$d of %2$d darts hit</string>
@@ -160,6 +170,7 @@
     <string name="game_result_record_old">Your record so far: %1$d</string>
     <string name="game_result_duration">Time %1$s</string>
     <string name="game_result_misses">Misses: %1$d left, %2$d right, %3$d elsewhere</string>
+    <string name="game_result_misses_c4">Misses: %1$d too far in, %2$d too far out, %3$d elsewhere</string>
     <string name="game_result_again">Play again</string>
     <string name="game_result_done">Done</string>
 
