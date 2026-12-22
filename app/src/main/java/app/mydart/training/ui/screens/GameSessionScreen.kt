@@ -292,6 +292,10 @@ private fun resultUnitLabel(unit: String?): String = when (unit) {
     "streak" -> stringResource(R.string.unit_streak)
     "groups" -> stringResource(R.string.unit_groups)
     "rounds" -> stringResource(R.string.unit_rounds)
+    // Bisher kam "hits" nur bei CategoryPerDart/HitCount vor, wo der Sonderfall oben in
+    // PlaySection/ResultSection schon vorher greift. D8 (FieldPerDart) braucht die Beschriftung
+    // aber auch hier.
+    "hits" -> stringResource(R.string.unit_hits)
     else -> unit.orEmpty()
 }
 
@@ -338,8 +342,9 @@ private fun DraftRow(state: TrainingSessionUiState, viewModel: TrainingSessionVi
 
 /**
  * Die Tasten richten sich nach [TrainingSessionUiState.categoryOptions]: A2 zeigt Treffer, beide
- * Nachbarn und Fehlwurf, C4 zusätzlich innen und außen, Übungen ohne Nachbarkonzept (z. B. B1, B3,
- * B5, B9, B10, C2, C10, C11) nur Treffer und Fehlwurf (docs/TRAINING_GAMES.md).
+ * Nachbarn und Fehlwurf, C4 zusätzlich innen und außen, D3 zusätzlich Doppel (eine Fläche mehr
+ * als C4, siehe [HitCategory.DoubleMiss]), Übungen ohne Nachbarkonzept (z. B. B1, B3, B5, B9, B10,
+ * C2, C10, C11, D1, D4) nur Treffer und Fehlwurf (docs/TRAINING_GAMES.md).
  */
 @Composable
 private fun CategoryKeys(
@@ -359,21 +364,20 @@ private fun CategoryKeys(
             onClick = { viewModel.pressCategory(HitCategory.Hit) },
         )
     }
-    if (HitCategory.InnerMiss in options && HitCategory.OuterMiss in options) {
+    // Innen/außen (C4) oder innen/außen/Doppel (D3, eine Fläche mehr: zwischen Triple und Bande
+    // liegen beim Triple großes Single und Doppel, beim Doppel nur die Bande).
+    val innerOuterKeys = listOf(HitCategory.InnerMiss, HitCategory.OuterMiss, HitCategory.DoubleMiss)
+        .filter { it in options }
+    if (innerOuterKeys.isNotEmpty()) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Box(modifier = Modifier.weight(1f)) {
-                CategoryKey(
-                    label = stringResource(R.string.category_inner),
-                    hint = null,
-                    onClick = { viewModel.pressCategory(HitCategory.InnerMiss) },
-                )
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                CategoryKey(
-                    label = stringResource(R.string.category_outer),
-                    hint = null,
-                    onClick = { viewModel.pressCategory(HitCategory.OuterMiss) },
-                )
+            innerOuterKeys.forEach { category ->
+                Box(modifier = Modifier.weight(1f)) {
+                    CategoryKey(
+                        label = stringResource(category.labelRes()),
+                        hint = null,
+                        onClick = { viewModel.pressCategory(category) },
+                    )
+                }
             }
         }
     }
@@ -612,8 +616,20 @@ private fun ResultSection(
                 )
             }
             if (state.inputKind == InputKind.CategoryPerDart) {
-                // C4 kennt innen/außen statt der Nachbarfelder (docs/TRAINING_GAMES.md, C4).
-                if (HitCategory.InnerMiss in state.categoryOptions) {
+                // C4 kennt innen/außen statt der Nachbarfelder, D3 zusätzlich Doppel als eigene
+                // Kategorie (docs/TRAINING_GAMES.md, C4, D3).
+                if (HitCategory.DoubleMiss in state.categoryOptions) {
+                    Text(
+                        stringResource(
+                            R.string.game_result_misses_d3,
+                            counts[HitCategory.InnerMiss] ?: 0,
+                            counts[HitCategory.OuterMiss] ?: 0,
+                            counts[HitCategory.DoubleMiss] ?: 0,
+                            counts[HitCategory.OtherMiss] ?: 0,
+                        ),
+                        color = TextSecondary,
+                    )
+                } else if (HitCategory.InnerMiss in state.categoryOptions) {
                     Text(
                         stringResource(
                             R.string.game_result_misses_c4,
@@ -681,6 +697,12 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "C9" -> R.string.game_info_double_chain
     "C10" -> R.string.game_info_doubles_tour
     "C11" -> R.string.game_info_double_pressure
+    "D1" -> R.string.game_info_around_the_clock_triples
+    "D3" -> R.string.game_info_triple_practice
+    "D4" -> R.string.game_info_power_scoring
+    "D5" -> R.string.game_info_triple_switch
+    "D7" -> R.string.game_info_triple_lock
+    "D8" -> R.string.game_info_triple_challenge
     else -> null
 }
 
@@ -697,6 +719,7 @@ private fun HitCategory.labelRes(): Int = when (this) {
     HitCategory.OtherMiss -> R.string.category_other
     HitCategory.InnerMiss -> R.string.category_inner
     HitCategory.OuterMiss -> R.string.category_outer
+    HitCategory.DoubleMiss -> R.string.category_double
 }
 
 @Composable

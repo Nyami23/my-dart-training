@@ -136,8 +136,9 @@ object GameCatalog {
             factory = GameFactory { FavouriteDoublesGame() },
         ),
         // C6 wartet auf die 30-Tage-Schwächenauswertung aus Doppel- und Checkouttraining, die erst
-        // mit den für 0.6.0 geplanten Schwächenmodulen entsteht (docs/ROADMAP.md). B8 teilt dieselbe
-        // Regel und bleibt deshalb ebenfalls zurückgestellt (siehe GameEntry "B8" oben).
+        // mit den für 0.6.0 geplanten Schwächenmodulen entsteht (docs/ROADMAP.md). B8 und D6 teilen
+        // dieselbe Regel und bleiben deshalb ebenfalls zurückgestellt (siehe GameEntry "B8" oben und
+        // "D6" unten).
         GameEntry("C6", "Schwächste Doppel", SkillGroup.Doubles),
         GameEntry(
             "C7", "Doubles Lock", SkillGroup.Doubles,
@@ -161,13 +162,38 @@ object GameCatalog {
             lowerIsBetter = true,
         ),
 
-        GameEntry("D1", "Around the Clock Triples", SkillGroup.Triples),
-        GameEntry("D3", "100 Darts at Triple", SkillGroup.Triples, GameSettings(target = 20, plannedDarts = 100)),
-        GameEntry("D4", "Power Scoring", SkillGroup.Triples, GameSettings(plannedDarts = 108)),
-        GameEntry("D5", "Triple Switch", SkillGroup.Triples),
+        GameEntry(
+            "D1", "Around the Clock Triples", SkillGroup.Triples,
+            factory = GameFactory { AroundTheClockTriplesGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "D3", "100 Darts at Triple", SkillGroup.Triples,
+            GameSettings(target = TriplePracticeGame.DEFAULT_TARGET, plannedDarts = TriplePracticeGame.DEFAULT_DARTS),
+            factory = GameFactory { TriplePracticeGame() },
+        ),
+        GameEntry(
+            "D4", "Power Scoring", SkillGroup.Triples,
+            GameSettings(plannedDarts = PowerScoringGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { PowerScoringGame() },
+        ),
+        GameEntry(
+            "D5", "Triple Switch", SkillGroup.Triples,
+            GameSettings(plannedDarts = TripleSwitchGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { TripleSwitchGame() },
+        ),
+        // D6 wartet auf dieselbe 30-Tage-Schwächenauswertung wie B8/C6 (siehe GameEntry "C6" oben).
         GameEntry("D6", "Schwächste Triple", SkillGroup.Triples),
-        GameEntry("D7", "Triple Lock", SkillGroup.Triples),
-        GameEntry("D8", "Triple Challenge", SkillGroup.Triples, GameSettings(plannedDarts = 99)),
+        GameEntry(
+            "D7", "Triple Lock", SkillGroup.Triples,
+            factory = GameFactory { TripleLockGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "D8", "Triple Challenge", SkillGroup.Triples,
+            GameSettings(plannedDarts = TripleChallengeGame.DEFAULT_PLANNED_DARTS),
+            factory = GameFactory { TripleChallengeGame() },
+        ),
 
         GameEntry("E1", "100 Darts at Bull", SkillGroup.Bull, GameSettings(plannedDarts = 100)),
         GameEntry("E4", "Bull Streak", SkillGroup.Bull, GameSettings(plannedDarts = 60)),
