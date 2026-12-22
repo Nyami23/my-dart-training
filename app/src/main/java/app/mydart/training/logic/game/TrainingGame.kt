@@ -12,16 +12,16 @@ import kotlin.random.Random
  * Feldstatistik (docs/ACCEPTANCE_TESTS.md, T17).
  */
 enum class InputKind {
-    /** Je Dart eine grobe Einordnung, etwa Treffer oder linker Nachbar (A2, C4, D3, E1). */
+    /** Je Dart eine grobe Einordnung, etwa Treffer oder linker Nachbar (A2, C4, D3, E1, E4, E5). */
     CategoryPerDart,
 
     /** Eine Summe für die ganze Aufnahme (A5, A6, A11, A12). */
     TotalScore,
 
-    /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, D7, E5). */
+    /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, D7). */
     HitCount,
 
-    /** Je Dart das genaue Feld (A10, B7, C9, D8). */
+    /** Je Dart das genaue Feld (A10, B7, C9, D8, E6). */
     FieldPerDart,
 }
 
@@ -43,6 +43,10 @@ enum class HitCategory {
     OuterMiss,
     /** Nur bei D3: das Doppel getroffen statt des Triples, noch weiter außen als [OuterMiss]. */
     DoubleMiss,
+    /** Das äußere Bull, 25 Punkte (E1, E5). */
+    OuterBull,
+    /** Das Bullseye, 50 Punkte (E1, E5). */
+    Bullseye,
 }
 
 /** Die Eingabe für genau eine Aufnahme. Welche Form gilt, sagt [TrainingGame.inputKind]. */

@@ -217,6 +217,32 @@ inkl. neuer Doppel-Taste, D4 Zielwechsel T20→T19 nach drei Darts, D5 echter Tr
 daneben nicht, D7 Zielwechsel T20→T19 erst nach fünf Treffern über zwei Aufnahmen, D8 freie Zielwahl mit
 Zählung nur für Triple im Bereich T10–T20), siehe `protokoll/0.4.5-kategorie-d.md`.
 
+## Kategorie E: Bulltraining (0.4.6, Schritt 6, letzter Schritt von 0.4.0)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | E1 100 Darts at Bull, E4 Bull Streak, E5 Bull Scoring, E6 Bull Switch | Kategorie E laut `TRAINING_GAMES.md`. Anders als B8/C6/D6 hängt kein E-Spiel an der noch fehlenden Datenmangel-Regel; alle vier sind spielbar. Damit ist 0.4.0 (A–E, 34 Varianten) vollständig, bis auf die drei bewusst zurückgestellten B8/C6/D6. |
+| Neue `HitCategory`-Werte | `OuterBull` (25 Punkte) und `Bullseye` (50 Punkte) ergänzt | E1 und E5 brauchen eine Einordnung je Dart mit zwei Trefferstufen statt einer; die bestehenden Kategorien (Hit/InnerMiss/OuterMiss/DoubleMiss) bilden kein Punktegefälle ab. |
+| E1: reale Bullpunkte statt Trainingspunkte | `BullPracticeGame.resultValue` summiert echte Punktwerte (0/25/50) statt der in `TRAINING_GAMES.md` beschriebenen Trainingspunkte (0/1/2) | Beide Skalen haben dasselbe 2:1-Verhältnis; echte Punkte lassen sich direkt mit dem bestehenden `ResultSection`-Code zeigen, ohne eine dritte Punkteskala einzuführen. Reiche Auswertung (längste Serie, "150er"-Bonus) ist laut `ROADMAP.md` ohnehin erst für 0.7.0 vorgesehen. Vorschlag, dokumentiert im KDoc von `BullPracticeGame`. |
+| E5: Wiederverwendung von E1s Dart-für-Dart-Mechanik | `BullScoringGame` nutzt exakt `BullPracticeGame.CATEGORIES`/`pointsOf` (Miss/25/50 je Dart) statt eines neuen Eingabetyps für getrennte 25er-/50er-Zähler je Aufnahme | Die Spezifikation beschreibt zwei separate Zähler pro Aufnahme, was einen neuen `VisitInput`-Fall nur für ein einziges Spiel bedeutet hätte. Die Punkteformel (25×Anzahl + 50×Anzahl) ist mit der Dart-für-Dart-Zählung automatisch erfüllt. Der optionale Zielmodus "≥500 Punkte" aus der Spezifikation ist nicht umgesetzt (offener Punkt), da er mit der bestehenden 1–20-Zielzahlauswahl kollidieren würde. Vorschlag, dokumentiert im KDoc von `BullScoringGame`. |
+| E4: "Leben" als neuer Mechanismus | `BullStreakGame` führt zehn Leben (`DEFAULT_LIVES = 10`, fest verdrahtet) ein; ein Fehlwurf kostet ein Leben und setzt die laufende Serie zurück, bei null Leben endet die Übung sofort mitten in der Aufnahme | Erste `CategoryPerDart`-Übung mit Abbruch mitten in einer Aufnahme. Die Spezifikation nennt "einstellbare Leben", eine Oberfläche dafür existiert aber noch nicht; zehn feste Leben sind der im Fließtext genannte Richtwert. Vorschlag, dokumentiert im KDoc von `BullStreakGame`. |
+| E6: sieben feste Kombinationen statt freier Auswahl | `BullSwitchGame.COMBOS` enthält sieben der neun in `TRAINING_GAMES.md` genannten Kombinationen, automatisch zyklisch über alle 33 Aufnahmen (`visitIndex % 7`) | Die genannten Modi "Zufall" und "eigene Kombinationen" bräuchten eine neue Auswahloberfläche; die bestehende 1–20-Zahlenauswahl passt nicht zu einer Liste benannter Dreier-Kombinationen. Automatische Rotation zeigt trotzdem alle Kombinationen regelmäßig, ohne neue UI. "Zufall"/"eigene Kombinationen" bleiben offener Punkt. Vorschlag, dokumentiert im KDoc von `BullSwitchGame`. |
+| E6: Ring bei Triple/Double fest, Segment frei | `BullSwitchTarget.TripleAny`/`DoubleAny` prüfen nur `multiplier`, nicht `segment` | Die Spezifikation nennt für die Kombinationen "Triple/Triple/Bull" und "Triple/Bull/Double" keine Segmentzahl, merkt aber selbst an: "Bei ausdrücklich als Triple oder Double definierten Aufgaben gilt der verlangte Ring." Das legt die Auslegung "Ring fest, Segment frei" nahe. |
+| `ResultSection`: echter Bugfix für Bullpunkte und Serie | Neuer Zweig `isBullPoints` (zeigt Bullseye/Outer-Bull/Miss-Aufschlüsselung) sowie `state.resultUnit != "streak"` in der bestehenden Hits/Quote-Bedingung ergänzt | Ohne den Fix hätte die bisherige Quote-Berechnung (`result * 100 / darts`) bei E1/E5 falsche Werte gezeigt (Bullpunkte können die Dartzahl übersteigen) und bei E4 die längste Serie fälschlich als Trefferquote dargestellt. Anders als die bekannte "Hits"-Kopfzeile ist das ein echter, vor der Auslieferung behobener Fehler, kein dokumentiertes Altproblem. |
+| `FieldKeys`: Bugfix für das Bull-Ziel in E6 | Beim manuellen Test fiel auf, dass der Bull-Slot einer Aufnahme (Ziellabel "Bull") mit den bisherigen Ringtasten (Triple/Single/Double) nicht getroffen werden konnte: `targetSegment` löste für das nicht-numerische Label "Bull" immer zu `null` auf, jeder Tastendruck wurde fälschlich als Fehlwurf gebucht. Behoben durch eine Sonderauflösung auf `DartField.BULL_SEGMENT` in `TrainingSessionViewModel.pressRing` sowie eigene "50"/"25"-Tasten in `FieldKeys`, sobald der aktive Slot auf "Bull" zielt. | Echter, beim manuellen Emulatortest gefundener und noch vor der Auslieferung behobener Fehler (siehe Protokoll). Ohne den Fix wäre E6 nicht wie spezifiziert spielbar gewesen. |
+| Info-Box ohne Darts-Zeile bei E6 | `InfoSection` zeigt nur `plannedDarts`, nicht `plannedVisits`; E6 (wie A5, A11, A12, B7, C9, D5, D8) nutzt `plannedVisits` und hat daher eine leere Infozeile | Vorbestehendes, nicht durch E6 verursachtes Verhalten (betrifft bereits sieben ausgelieferte Übungen); bleibt aus denselben Gründen unangetastet wie die "Hits"-Kopfzeile. |
+
+Beim manuellen Test im Emulator wurde außer dem oben beschriebenen, noch vor der Auslieferung behobenen
+E6-Bug kein weiterer neuer Fehler gefunden. Die bereits bekannte "Hits"-Kopfzeilen-Beschriftung betrifft jetzt
+zusätzlich E1, E4 und E5, bleibt aber aus denselben Gründen unangetastet (siehe Abschnitt zu Kategorie C oben).
+
+Tests: `BullPracticeGameTest`, `BullStreakGameTest`, `BullScoringGameTest`, `BullSwitchGameTest` (je eine
+Logikdatei pro Übung), `GameCatalogTest` (E1/E4/E5/E6 spielbar, korrekter `InputKind`, E6-Rotation über 33
+Aufnahmen). Manueller Test im Emulator: alle vier Übungen durchgespielt (E1 Dart-für-Dart-Eingabe 50/25/Miss,
+Hits-Anzeige zeigt reale Bullpunkte; E4 Leben/Serie: ein Fehlwurf setzt die Serie zurück und kostet ein Leben;
+E5 Formel 25+25+50=100 korrekt; E6 Zielrotation "20 Bull 20" → "19 Bull 19" nach einer Aufnahme, Bull-Slot nach
+dem Fix korrekt mit 50/25-Tasten spielbar, alle drei Darts einer Aufnahme zählen als Treffer), siehe
+`protokoll/0.4.6-kategorie-e.md`.
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |

@@ -266,7 +266,7 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
 
     when (inputKind) {
         InputKind.TotalScore -> TotalScoreKeys(state, viewModel)
-        InputKind.FieldPerDart -> FieldKeys(viewModel)
+        InputKind.FieldPerDart -> FieldKeys(state, viewModel)
         InputKind.HitCount -> HitCountKeys(state, viewModel)
         else -> CategoryKeys(state, target, viewModel)
     }
@@ -363,6 +363,21 @@ private fun CategoryKeys(
             highlighted = true,
             onClick = { viewModel.pressCategory(HitCategory.Hit) },
         )
+    }
+    // Bullseye und äußeres Bull (E1, E5): zwei gleichrangige Treffer statt einem einzelnen Ziel.
+    val bullKeys = listOf(HitCategory.Bullseye, HitCategory.OuterBull).filter { it in options }
+    if (bullKeys.isNotEmpty()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            bullKeys.forEach { category ->
+                Box(modifier = Modifier.weight(1f)) {
+                    CategoryKey(
+                        label = stringResource(category.labelRes()),
+                        hint = null,
+                        onClick = { viewModel.pressCategory(category) },
+                    )
+                }
+            }
+        }
     }
     // Innen/außen (C4) oder innen/außen/Doppel (D3, eine Fläche mehr: zwischen Triple und Bande
     // liegen beim Triple großes Single und Doppel, beim Doppel nur die Bande).
@@ -528,19 +543,42 @@ private fun FieldDraftRow(state: TrainingSessionUiState, viewModel: TrainingSess
 }
 
 @Composable
-private fun FieldKeys(viewModel: TrainingSessionViewModel) {
-    CategoryKey(
-        label = stringResource(R.string.test_triple),
-        hint = null,
-        highlighted = true,
-        onClick = { viewModel.pressRing(3) },
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.weight(1f)) {
-            CategoryKey(stringResource(R.string.game_ring_single), hint = null, onClick = { viewModel.pressRing(1) })
+private fun FieldKeys(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
+    // Bull hat keine Ringe: "Bull" als Ziellabel (E6) braucht eigene Tasten statt Triple/Single/Double.
+    val slot = state.selectedFieldSlot ?: state.fieldDraft.indexOfFirst { it == null }
+    val isBullTarget = state.targets.getOrNull(slot) == TrainingSessionViewModel.BULL_TARGET_LABEL
+    if (isBullTarget) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_bullseye),
+                    hint = null,
+                    highlighted = true,
+                    onClick = { viewModel.pressRing(2) },
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(
+                    label = stringResource(R.string.category_outer_bull),
+                    hint = null,
+                    onClick = { viewModel.pressRing(1) },
+                )
+            }
         }
-        Box(modifier = Modifier.weight(1f)) {
-            CategoryKey(stringResource(R.string.test_double), hint = null, onClick = { viewModel.pressRing(2) })
+    } else {
+        CategoryKey(
+            label = stringResource(R.string.test_triple),
+            hint = null,
+            highlighted = true,
+            onClick = { viewModel.pressRing(3) },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(stringResource(R.string.game_ring_single), hint = null, onClick = { viewModel.pressRing(1) })
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CategoryKey(stringResource(R.string.test_double), hint = null, onClick = { viewModel.pressRing(2) })
+            }
         }
     }
     CategoryKey(
@@ -605,9 +643,27 @@ private fun ResultSection(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        // C1, C5, C7 und C10 zählen Treffer wie A2, aber ohne Einordnung je Dart (InputKind.HitCount):
-        // Die Fehlerverteilung darunter braucht eine Kategorie je Dart und bleibt deshalb bei ihnen aus.
-        if (state.inputKind == InputKind.CategoryPerDart || state.resultUnit == "hits") {
+        // E1/E5: das Ergebnis sind echte Bullpunkte (0/25/50 je Dart), keine Trefferzahl – die
+        // Quote "Treffer von Darts" unten würde über 100 % steigen und ist hier sinnlos.
+        val isBullPoints = HitCategory.Bullseye in state.categoryOptions || HitCategory.OuterBull in state.categoryOptions
+        if (isBullPoints) {
+            Text(
+                stringResource(
+                    R.string.game_result_bull_breakdown,
+                    counts[HitCategory.Bullseye] ?: 0,
+                    counts[HitCategory.OuterBull] ?: 0,
+                    counts[HitCategory.OtherMiss] ?: 0,
+                ),
+                color = TextSecondary,
+            )
+            // E4 Bull Streak: das Ergebnis ist die längste Serie, keine Trefferzahl von allen Darts
+            // – dieselbe Quote wäre hier ebenso unpassend wie bei E1/E5.
+        } else if (state.resultUnit != "streak" &&
+            (state.inputKind == InputKind.CategoryPerDart || state.resultUnit == "hits")
+        ) {
+            // C1, C5, C7 und C10 zählen Treffer wie A2, aber ohne Einordnung je Dart
+            // (InputKind.HitCount): Die Fehlerverteilung darunter braucht eine Kategorie je Dart
+            // und bleibt deshalb bei ihnen aus.
             Text(stringResource(R.string.game_result_hits, result, darts))
             if (darts > 0) {
                 Text(
@@ -703,6 +759,10 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "D5" -> R.string.game_info_triple_switch
     "D7" -> R.string.game_info_triple_lock
     "D8" -> R.string.game_info_triple_challenge
+    "E1" -> R.string.game_info_bull_practice
+    "E4" -> R.string.game_info_bull_streak
+    "E5" -> R.string.game_info_bull_scoring
+    "E6" -> R.string.game_info_bull_switch
     else -> null
 }
 
@@ -720,6 +780,8 @@ private fun HitCategory.labelRes(): Int = when (this) {
     HitCategory.InnerMiss -> R.string.category_inner
     HitCategory.OuterMiss -> R.string.category_outer
     HitCategory.DoubleMiss -> R.string.category_double
+    HitCategory.OuterBull -> R.string.category_outer_bull
+    HitCategory.Bullseye -> R.string.category_bullseye
 }
 
 @Composable
