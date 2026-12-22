@@ -18,7 +18,7 @@ enum class InputKind {
     /** Eine Summe für die ganze Aufnahme (A5, A6, A11, A12). */
     TotalScore,
 
-    /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, E5). */
+    /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, D7, E5). */
     HitCount,
 
     /** Je Dart das genaue Feld (A10, B7, C9, D8). */
@@ -37,10 +37,12 @@ enum class HitCategory {
     RightNeighbour,
     /** Daneben, aber nicht in einem Nachbarsegment. */
     OtherMiss,
-    /** Zu weit innen, etwa im großen Single statt im Doppel (C4). */
+    /** Zu weit innen, etwa im großen Single statt im Doppel oder Triple (C4, D3). */
     InnerMiss,
-    /** Zu weit außen, etwa im Draht oder daneben (C4). */
+    /** Zu weit außen, etwa im Draht oder daneben (C4); bei D3 das große Single hinter dem Triple. */
     OuterMiss,
+    /** Nur bei D3: das Doppel getroffen statt des Triples, noch weiter außen als [OuterMiss]. */
+    DoubleMiss,
 }
 
 /** Die Eingabe für genau eine Aufnahme. Welche Form gilt, sagt [TrainingGame.inputKind]. */

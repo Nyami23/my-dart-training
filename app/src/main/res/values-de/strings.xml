@@ -135,6 +135,12 @@
     <string name="game_info_double_chain">Eine Kette sinkender Reste, voreingestellt 40 abwärts bis 16. Gib für jeden Dart das tatsächlich getroffene Feld ein, wie in einem echten Leg mit Double Out; eine Aufnahme ohne Finish behält den Rest und geht in der nächsten Aufnahme weiter. Nach einem Finish beginnt das nächste Kettenglied mit seinem eigenen Rest.</string>
     <string name="game_info_doubles_tour">D1 bis D20 und Bull, je drei Darts, nur statistische Auswertung. Gib ein, wie viele der drei Darts getroffen haben (0 bis 3); das Ziel wechselt danach immer zum nächsten Doppel.</string>
     <string name="game_info_double_pressure">Eine feste Leiter von Doppeln, voreingestellt D20/D16/D10. Mindestens ein Treffer je Aufnahme bringt eine Stufe weiter, sonst geht es eine Stufe zurück bis zur ersten Stufe. Die Einheit endet bei Erfolg oder nach 99 Darts, je nachdem was zuerst eintritt.</string>
+    <string name="game_info_around_the_clock_triples">Das Ziel wandert aufsteigend von T1 bis T20. Eine Aufnahme sind immer drei Darts auf dasselbe Triple; erst nach mindestens einem Treffer wechselt die nächste Aufnahme zum nächsten Triple, sonst wiederholt sich dasselbe Triple. Nach 15 erfolglosen Darts auf demselben Triple gilt es als verfehlt, die Einheit geht trotzdem weiter. Weniger Darts insgesamt ist besser.</string>
+    <string name="game_info_triple_practice">100 Darts auf ein gewähltes Triple, voreingestellt T20. Für jeden Dart angeben, ob er traf, zu weit innen oder zu weit außen landete, das Doppel traf, in den linken oder rechten Nachbarn ging, oder sonst daneben war.</string>
+    <string name="game_info_power_scoring">Das Ziel wechselt im Zyklus zwischen T20, T19 und T18, je drei Darts, 108 Darts insgesamt. Jeder korrekte Tripletreffer zählt einen Punkt.</string>
+    <string name="game_info_triple_switch">Das Ziel wandert zufällig zwischen T20, T19 und T18, mit einer Wechselchance vor dem zweiten und dritten Dart. Für jeden Dart das tatsächliche Feld eingeben; nur ein echter Tripletreffer auf dem vorgegebenen Ziel zählt einen Punkt.</string>
+    <string name="game_info_triple_lock">T20 abwärts bis T10. Sammle fünf Treffer auf jedem Triple, über beliebig viele Aufnahmen, indem du angibst, wie viele der drei Darts getroffen haben (0 bis 3). Sobald fünf Treffer erreicht sind, wechselt die Einheit zum nächsten Triple.</string>
+    <string name="game_info_triple_challenge">99 Darts, kein festes Ziel. Für jeden Dart das tatsächliche Feld eingeben; jedes Triple von T10 bis T20 zählt einen Punkt.</string>
     <string name="game_time_remaining">Restzeit %1$s</string>
     <string name="game_progress">Dart %1$d von %2$d</string>
     <string name="game_visit">Aufnahme %1$d</string>
@@ -161,6 +167,7 @@
     <string name="category_other">Daneben</string>
     <string name="category_inner">Innen</string>
     <string name="category_outer">Außen</string>
+    <string name="category_double">Doppel</string>
 
     <string name="game_result_title">Einheit beendet</string>
     <string name="game_result_hits">%1$d von %2$d Darts getroffen</string>
@@ -170,6 +177,7 @@
     <string name="game_result_duration">Dauer %1$s</string>
     <string name="game_result_misses">Daneben: %1$d links, %2$d rechts, %3$d sonstige</string>
     <string name="game_result_misses_c4">Daneben: %1$d zu weit innen, %2$d zu weit außen, %3$d sonstige</string>
+    <string name="game_result_misses_d3">Daneben: %1$d zu weit innen, %2$d zu weit außen, %3$d im Doppel, %4$d sonstige</string>
     <string name="game_result_again">Nochmal spielen</string>
     <string name="game_result_done">Fertig</string>
 
@@ -178,6 +186,7 @@
     <string name="unit_streak">Serie</string>
     <string name="unit_groups">Gruppen</string>
     <string name="unit_rounds">Runden</string>
+    <string name="unit_hits">Treffer</string>
 
     <string name="home_start_text_again">Such dir eine Übung aus und leg los.</string>
     <string name="home_records_empty">Noch keine Rekorde. Sie erscheinen nach deiner ersten abgeschlossenen Einheit.</string>

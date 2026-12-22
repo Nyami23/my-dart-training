@@ -189,6 +189,34 @@ Trefferzähler je Doppel, C10 Zielwechsel unabhängig von Treffern, C4 Innen/Au�
 über `X01Rules`, C11 Leiteraufstieg nach Treffer, C2 Wiederholung bei null Treffern), siehe
 `protokoll/0.4.4-kategorie-c.md`.
 
+## Kategorie D: Tripletraining (0.4.5, Schritt 5)
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | D1 Around the Clock Triples, D3 100 Darts at Triple, D4 Power Scoring, D5 Triple Switch, D7 Triple Lock, D8 Triple Challenge | Kategorie D laut `TRAINING_GAMES.md`, ohne D6. |
+| D6 verschoben | `GameEntry("D6", ...)` bleibt ohne `factory`, also nicht spielbar | Die Spezifikation verweist für D6 ausdrücklich auf dieselbe Datenmangel-Regel wie C6 ("bei Datenmangel wie C6"). D6 teilt sich diese Regel mit B8 und C6 (siehe `GameCatalog.kt`, gemeinsamer Kommentar). Alle drei bleiben zurückgestellt, bis die 30-Tage-Schwächenauswertung aus 0.6.0 existiert. |
+| D1: kein Bull | `AroundTheClockTriplesGame` nutzt `SEQUENCE = (1..20).toList()` ohne Bull, sonst identisch zu C2 (Around the Clock Doubles) | Der Triple-Ring existiert auf dem Bull nicht; eine aufsteigende Folge bis T20 ist die einzige sinnvolle Auslegung. |
+| D3: eigene Kategorie `DoubleMiss` | `HitCategory` bekommt einen fünften Wert `DoubleMiss`; `TriplePracticeGame` nutzt `CATEGORIES = [Hit, InnerMiss, OuterMiss, DoubleMiss]` | Bei einem Treffer auf Doppel/Single gibt es beim Triple-Ring zwei Außenzonen (großes Single, dann Doppelring), bei C4 (Double-Ziel) dagegen nur eine (Draht/daneben). `TRAINING_GAMES.md`, D3: "Treffer, kleines Single innen, großes Single außen, Doppel, linker/rechter Nachbar, sonstiger Miss". |
+| D3: Oberfläche verallgemeinert | `CategoryKeys` filtert eine Liste `[InnerMiss, OuterMiss, DoubleMiss]` nach den tatsächlich vorhandenen `categoryOptions`, statt wie bisher ein festes Innen/Außen-Paar zu zeichnen | So bleibt die Reihe für C4 (zwei Tasten) unverändert und zeigt bei D3 automatisch drei Tasten, ohne doppelten UI-Code. |
+| D4: neues Muster, feste Zielfolge | `PowerScoringGame` wechselt das Ziel nach jedem Visit zyklisch T20 → T19 → T18 (`visitIndex % 3`), unabhängig vom Treffer; 108 Darts gesamt | Einzige Übung dieser Art in Kategorie D: kein wanderndes oder aufsteigendes Ziel, sondern ein fester, sich wiederholender Rhythmus. Spezifikation nennt 108 Darts gesamt und 36 je Ziel; beides ist nur mit einem festen 3er-Zyklus über 36 Wiederholungen konsistent. |
+| D4: "Blöcke" nicht separat modelliert | Der Spezifikationstext "Neun Darts je Block... vier Blöcke und damit 36 Darts je Ziel" ist in sich widersprüchlich (9 Darts/Block × 4 Blöcke wäre 36, nicht 108 Darts gesamt; 108 Darts passen nur zu 36 je Ziel bei zyklischem Wechsel jeden Visit). Umgesetzt sind die beiden widerspruchsfreien Zahlen (108 gesamt, 36 je Ziel), eine Block-Zählung wirkt sich auf die Punktzahl nicht aus und entfällt. | Vorschlag, dokumentiert im KDoc von `PowerScoringGame`. |
+| D5: `ScoringSwitchGame.visitTargets` wiederverwendet | `TripleSwitchGame` ruft die bestehende, öffentliche Funktion `ScoringSwitchGame.visitTargets(seed, visitIndex)` (aus A10) direkt auf, statt den wandernden Zielalgorithmus zu duplizieren | Die Spezifikation merkt bei D5 ausdrücklich an: "Vorschlag zur Auslegung für A10 und D5" — beide Übungen sollen denselben Algorithmus für den Zielwechsel teilen. Nur die Zählregel unterscheidet sich (siehe nächste Zeile). |
+| D5: nur echter Tripletreffer zählt | Ein Dart zählt nur dann einen Punkt, wenn `segment == target && multiplier == 3`; bei A10 zählt dagegen jeder Ring mit dem passenden Segment (dessen Punktwert) | Die Übung heißt "Triple Switch" und soll Tripletreffer unter wechselndem Ziel trainieren, nicht Gesamtscore wie A10. Ein Single- oder Doppeltreffer auf das richtige Segment zählt daher bewusst nicht. |
+| D7: 5 statt 3 Treffer, kein Bull | `TripleLockGame` mirrort C7 (Doubles Lock), aber mit `HITS_NEEDED = 5` und `SEQUENCE = (20 downTo 10).toList()` ohne Bull | Spezifikation D7: "Sammle fünf Treffer auf jedem Triple", Reihenfolge T20 bis T10. Da ein Visit höchstens 3 Treffer liefert (`DARTS_PER_VISIT = 3`), braucht jedes Ziel mindestens zwei Visits, bevor es weiterspringt — im Unit-Test ursprünglich falsch mit nur einem Visit angenommen, beim Schreiben korrigiert (siehe Tests). |
+| D8: freies Ziel, Zählung pro Dart | `TripleChallengeGame` mirrort B7 (Grouping, kein festes Ziel, `targets()` liefert eine leere Liste), zählt aber pro einzelnem Dart statt pro Gruppe: ein Punkt für jeden echten Tripletreffer mit `segment in 10..20` | Spezifikation: "99 Darts, kein festes Ziel, jedes Triple von T10 bis T20 zählt einen Punkt" — anders als B7 keine Mindestanzahl gleicher Treffer pro Aufnahme nötig. |
+| Neue Ressource `unit_hits` | String-Ressource `unit_hits` ("Hits"/"Treffer") ergänzt, dazu ein `"hits" -> stringResource(R.string.unit_hits)`-Zweig in `resultUnitLabel()` | D8 ist die erste `FieldPerDart`-Übung mit `resultUnit == "hits"`; bisher traf nur `CategoryPerDart`/`HitCount` auf diesen Einheitennamen, dort fing ein anderer Code-Zweig ihn schon vorher ab. Ohne die Ergänzung hätte die Ergebnisanzeige bei D8 keine Einheit gezeigt. |
+
+Beim manuellen Test im Emulator wurden keine neuen Fehler gefunden; die bereits aus 0.4.4 bekannte
+"Hits"-Kopfzeilen-Beschriftung betrifft jetzt zusätzlich D1 und D4 (beide `resultUnit != "hits"`), bleibt aber
+aus denselben Gründen unangetastet (siehe Abschnitt zu Kategorie C oben).
+
+Tests: `AroundTheClockTriplesGameTest`, `TriplePracticeGameTest`, `PowerScoringGameTest`,
+`TripleSwitchGameTest`, `TripleLockGameTest`, `TripleChallengeGameTest` (je eine Logikdatei pro Übung),
+`GameCatalogTest` (D1, D3–D5, D7, D8 spielbar, D6 weiterhin nicht, Rekordrichtung bei D1/D7). Manueller Test
+im Emulator: alle sechs Übungen durchgespielt (D1 Zielwechsel T1→T2 nach Treffer, D3 alle fünf Kategorien
+inkl. neuer Doppel-Taste, D4 Zielwechsel T20→T19 nach drei Darts, D5 echter Tripletreffer zählt, Single/Triple
+daneben nicht, D7 Zielwechsel T20→T19 erst nach fünf Treffern über zwei Aufnahmen, D8 freie Zielwahl mit
+Zählung nur für Triple im Bereich T10–T20), siehe `protokoll/0.4.5-kategorie-d.md`.
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |
