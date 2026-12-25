@@ -292,6 +292,7 @@ private fun resultUnitLabel(unit: String?): String = when (unit) {
     "streak" -> stringResource(R.string.unit_streak)
     "groups" -> stringResource(R.string.unit_groups)
     "rounds" -> stringResource(R.string.unit_rounds)
+    "checkouts" -> stringResource(R.string.unit_checkouts)
     // Bisher kam "hits" nur bei CategoryPerDart/HitCount vor, wo der Sonderfall oben in
     // PlaySection/ResultSection schon vorher greift. D8 (FieldPerDart) braucht die Beschriftung
     // aber auch hier.
@@ -763,6 +764,9 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "E4" -> R.string.game_info_bull_streak
     "E5" -> R.string.game_info_bull_scoring
     "E6" -> R.string.game_info_bull_switch
+    "F1" -> R.string.game_info_checkout_practice
+    "F2" -> R.string.game_info_checkout_sprint
+    "F3" -> R.string.game_info_catch_forty
     else -> null
 }
 

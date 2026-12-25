@@ -15,7 +15,7 @@ enum class InputKind {
     /** Je Dart eine grobe Einordnung, etwa Treffer oder linker Nachbar (A2, C4, D3, E1, E4, E5). */
     CategoryPerDart,
 
-    /** Eine Summe für die ganze Aufnahme (A5, A6, A11, A12). */
+    /** Eine Summe für die ganze Aufnahme (A5, A6, A11, A12, F1, F2, F3). */
     TotalScore,
 
     /** Nur die Zahl der Treffer in dieser Aufnahme (C1, C5, C7, C10, D7). */

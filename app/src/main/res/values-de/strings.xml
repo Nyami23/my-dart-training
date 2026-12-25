@@ -101,12 +101,13 @@
     <string name="skill_doubles">Doppeltraining</string>
     <string name="skill_triples">Tripletraining</string>
     <string name="skill_bull">Bulltraining</string>
+    <string name="skill_checkout">Checkouttraining</string>
 
     <string name="training_resume_title">Unterbrochene Einheit</string>
     <string name="training_resume_text">%1$s wurde unterbrochen. Mach dort weiter, wo du aufgehört hast, oder beende sie.</string>
     <string name="training_resume_continue">Fortsetzen</string>
     <string name="training_resume_end">Beenden</string>
-    <string name="training_soon">Kommt später in 0.4.0</string>
+    <string name="training_soon">Noch nicht gebaut</string>
     <string name="training_favorite_add">Zu Favoriten</string>
     <string name="training_favorite_remove">Favorit entfernen</string>
     <string name="training_record_short">Rekord %1$d</string>
@@ -145,6 +146,9 @@
     <string name="game_info_bull_streak">60 Darts, zehn Leben. 25 und 50 zählen gleich viel und verlängern die Serie. Ein Fehlwurf kostet ein Leben und beendet die Serie; bei null Leben endet die Übung sofort.</string>
     <string name="game_info_bull_scoring">60 Darts auf das Bull. Für jeden Dart Miss, 25 (äußeres Bull) oder 50 (Bullseye) eingeben. Ergebnis ist 25 je äußerem Bull plus 50 je Bullseye.</string>
     <string name="game_info_bull_switch">33 Aufnahmen zu drei Darts. Alle drei Ziele der Aufnahme sind vorab sichtbar, im Wechsel aus sieben Kombinationen aus Zahlen, Bull, Triple und Doppel.</string>
+    <string name="game_info_checkout_practice">Checke vom Startrest (standardmäßig 121) immer wieder aus, bis das Dartbudget aufgebraucht ist. Gib je Aufnahme den Gesamtscore ein; nach einem Checkout bestätigst du die tatsächlich geworfene Dartzahl, danach beginnt der Rest von vorn. Bei einer ungültigen Aufnahme nutzt du die Bust-Taste.</string>
+    <string name="game_info_checkout_sprint">Zehn Durchgänge aus 170. Ein Durchgang sind höchstens neun Darts: Gib je Aufnahme den Gesamtscore ein, oder bestätige bei einem früheren Checkout die geworfene Dartzahl. Weniger Darts über alle Durchgänge sind besser; ohne Finish nach neun Darts endet der Durchgang und der nächste beginnt erneut bei 170.</string>
+    <string name="game_info_catch_forty">40 Durchgänge mit Restwerten von 61 bis 100, der Reihe nach. Ein Durchgang sind höchstens sechs Darts; ein schnellerer Checkout bringt mehr Punkte, zur nächsten Zahl geht es so oder so weiter. Gib je Aufnahme den Gesamtscore ein, oder bestätige bei einem Checkout die geworfene Dartzahl.</string>
     <string name="game_time_remaining">Restzeit %1$s</string>
     <string name="game_progress">Dart %1$d von %2$d</string>
     <string name="game_visit">Aufnahme %1$d</string>
@@ -194,6 +198,7 @@
     <string name="unit_groups">Gruppen</string>
     <string name="unit_rounds">Runden</string>
     <string name="unit_hits">Treffer</string>
+    <string name="unit_checkouts">Checkouts</string>
 
     <string name="home_start_text_again">Such dir eine Übung aus und leg los.</string>
     <string name="home_records_empty">Noch keine Rekorde. Sie erscheinen nach deiner ersten abgeschlossenen Einheit.</string>

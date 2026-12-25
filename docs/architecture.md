@@ -243,6 +243,29 @@ E5 Formel 25+25+50=100 korrekt; E6 Zielrotation "20 Bull 20" → "19 Bull 19" na
 dem Fix korrekt mit 50/25-Tasten spielbar, alle drei Darts einer Aufnahme zählen als Treffer), siehe
 `protokoll/0.4.6-kategorie-e.md`.
 
+## Kategorie F, Teil 1: Checkouttraining (0.5.1, Schritt 7)
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| Übungen | F1 121 Checkout, F2 170 Checkout, F3 Catch 40 | Die drei reinen Score-Herunterzähl-Spiele aus Kategorie F, am nächsten an der bestehenden `TotalScore`-Eingabe (A6/A11). F4, F5, F8, F9, F11, F14, F16, F17, F18 bleiben als Platzhalter angelegt, analog zum Vorgehen bei den anderen Kategorien (alle Spiel-IDs einer Kategorie werden gemeinsam gescaffoldet, siehe Commit `b49d4a8`). |
+| F15 zurückgestellt | Kein Eintrag für F15 "Problemfinishes" angelegt außer dem Platzhalter | Braucht wie B8/C6/D6 die 30-Tage-Schwächenauswertung aus `ROADMAP.md` 0.6.0; dieselbe Begründung wie bei den drei bereits zurückgestellten Übungen. |
+| Neue `SkillGroup.Checkout` | Eigene Gruppe statt Wiederverwendung von `Scoring` | Kategorie F ist fachlich eigenständig (Checkout-/Finish-Training statt reinem Scoring) und hat laut `TRAINING_GAMES.md` eine eigene Überschrift. |
+| F1: fester Dartbudget statt Schwierigkeitsauswahl | `CheckoutPracticeGame` nutzt einen festen Standardwert (121 Start, 60 Darts), keine Oberfläche für "Zeitlimit oder unbegrenzt" bzw. "Dartbudget nach Schwierigkeit" aus der Spezifikation | Es gibt aktuell keine Oberfläche, um `GameSettings` pro Sitzung zu verändern (alle Werte kommen fest aus `GameEntry.defaultSettings`); eine neue Einstellungsoberfläche nur für F1 wäre Überengineering für diesen Schritt. Vorschlag, dokumentiert im KDoc von `CheckoutPracticeGame`. |
+| F1/F2/F3: `dartsInNextVisit` bleibt fix, Rundenende erst nachträglich geprüft | Alle drei Spiele geben immer `ScoreRules.DARTS_PER_VISIT` (3) zurück und prüfen das Budget-/Rundenende erst nach dem Anwenden einer vollen Aufnahme (wie `FirstNineGame`), nie durch Kürzen der angeforderten Dartzahl | `TrainingSessionViewModel.confirmTotal()` bucht eine Nicht-Checkout-Aufnahme immer mit den vollen 3 Darts; eine gekürzte `dartsInNextVisit`-Rückgabe (wie bei `ScoringSwitchGame`, das aber `FieldPerDart` nutzt) hätte bei `TotalScore`-Eingabe keine Wirkung gehabt und wäre ein inkonsistentes Muster gewesen. |
+| F2: Rundenende bei Checkout oder 9 Darts | `CheckoutSprintGame` beendet eine Runde, sobald entweder eingecheckt wurde oder 9 Darts in der Runde verbraucht sind (`MAX_DARTS_PER_ROUND = 9`), danach Rest zurück auf 170 | Direkte Umsetzung der Spezifikation ("10 Durchgänge, max. 9 Darts"); Ergebnis ist die Summe aller tatsächlich geworfenen Darts über 10 Runden, weniger ist besser (`lowerIsBetter = true`). |
+| F3: Punkteformel über Dartzahl der Aufnahme | `CatchFortyGame.pointsFor(darts)`: 2 Darts → 3 Punkte, 3 Darts → 2 Punkte, 4–6 Darts → 1 Punkt, kein Finish nach 6 Darts → 0 Punkte, Rest rückt in jedem Fall zur nächsten Zahl (61 bis 100) vor | Direkte Umsetzung der in `TRAINING_GAMES.md` beschriebenen Punktestufen. Dass 99 nicht mit 2 Darts auscheckbar ist (maximal 119/120 Punkte möglich), wird nicht gesondert geprüft, sondern ergibt sich automatisch aus den vom Nutzer gemeldeten Dartzahlen, genau wie bei jeder anderen `TotalScore`-Übung; per Unit-Test anhand von `ScoreRules.canFinish` dokumentiert. |
+| Bugfix: `training_soon` ohne feste Versionsnummer | Text für noch nicht spielbare Übungen geändert von "Kommt später in 0.4.0" zu "Noch nicht gebaut" (beide Sprachen) | Beim manuellen Test fiel auf, dass der alte, fest verdrahtete Text bei den zehn neuen F-Platzhaltern (und bereits vorher bei B8/C6/D6) eine falsche, veraltete Versionsnummer zeigte. Echter, vor der Auslieferung behobener Fehler. |
+
+Tests: `CheckoutPracticeGameTest`, `CheckoutSprintGameTest`, `CatchFortyGameTest` (je eine Logikdatei pro
+Übung, inkl. eines Tests, der die 99-mit-2-Darts-Grenze über `ScoreRules.canFinish` belegt), `GameCatalogTest`
+(47 IDs insgesamt, F1/F2/F3 spielbar und übrige F-IDs noch nicht, korrekter `InputKind` und `lowerIsBetter`).
+Manueller Test im Emulator: F1 (Checkout bucht korrekt, Rest setzt auf 121 zurück, Undo funktioniert), F2
+(sofortiger 3-Dart-Checkout beendet die Runde vorzeitig, zwei Busts à 3 Darts füllen das 9-Dart-Budget und
+beenden die Runde automatisch ohne Checkout), F3 (2-Dart-Checkout gibt 3 Punkte, eine Runde ohne Finish nach
+6 Darts gibt 0 Punkte und rückt trotzdem zur nächsten Zahl vor). Dabei kein neuer Fehler außer dem oben
+beschriebenen, noch vor der Auslieferung behobenen `training_soon`-Bug gefunden, siehe
+`protokoll/0.5.1-kategorie-f-teil1.md`.
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |

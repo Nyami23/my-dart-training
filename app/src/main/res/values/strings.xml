@@ -102,12 +102,13 @@
     <string name="skill_doubles">Doubles</string>
     <string name="skill_triples">Triples</string>
     <string name="skill_bull">Bull</string>
+    <string name="skill_checkout">Checkout training</string>
 
     <string name="training_resume_title">Unfinished session</string>
     <string name="training_resume_text">%1$s was interrupted. Carry on where you stopped, or end it.</string>
     <string name="training_resume_continue">Continue</string>
     <string name="training_resume_end">End it</string>
-    <string name="training_soon">Comes later in 0.4.0</string>
+    <string name="training_soon">Not built yet</string>
     <string name="training_favorite_add">Add to favorites</string>
     <string name="training_favorite_remove">Remove from favorites</string>
     <string name="training_record_short">Record %1$d</string>
@@ -146,6 +147,9 @@
     <string name="game_info_bull_streak">60 darts, ten lives. 25 and 50 count equally and extend the streak. A miss costs a life and ends the streak; the exercise ends immediately at zero lives.</string>
     <string name="game_info_bull_scoring">60 darts, aimed at the bull. For each dart enter Miss, 25 (outer bull) or 50 (bullseye). The result is 25 per outer bull plus 50 per bullseye.</string>
     <string name="game_info_bull_switch">33 visits of three darts. All three targets for the visit are shown in advance, cycling through seven combinations of numbers, bull, triple and double.</string>
+    <string name="game_info_checkout_practice">Check out from the start rest (121 by default) again and again until the dart budget runs out. Enter the total score of each visit; after a checkout you confirm the darts actually thrown, then the rest resets for another attempt. Use the Bust button if a visit does not count.</string>
+    <string name="game_info_checkout_sprint">Ten rounds from 170. Each round is at most nine darts: enter the total score per visit, or confirm the darts thrown on an earlier checkout. Fewer darts across all rounds is better; without a finish after nine darts the round ends and the next one restarts at 170.</string>
+    <string name="game_info_catch_forty">40 rounds with rest values from 61 to 100, one after another. Each round is at most six darts; a quicker checkout scores more points, and you move on to the next number either way. Enter the total score per visit, or confirm the darts thrown on a checkout.</string>
     <string name="game_time_remaining">Time left %1$s</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
@@ -195,6 +199,7 @@
     <string name="unit_groups">Groups</string>
     <string name="unit_rounds">Rounds</string>
     <string name="unit_hits">Hits</string>
+    <string name="unit_checkouts">Checkouts</string>
 
     <string name="home_start_text_again">Pick an exercise and get going.</string>
     <string name="home_records_empty">No records yet. They appear after your first finished session.</string>
