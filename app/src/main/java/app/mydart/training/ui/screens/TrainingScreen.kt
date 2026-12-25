@@ -150,4 +150,5 @@ internal fun SkillGroup.titleRes(): Int = when (this) {
     SkillGroup.Doubles -> R.string.skill_doubles
     SkillGroup.Triples -> R.string.skill_triples
     SkillGroup.Bull -> R.string.skill_bull
+    SkillGroup.Checkout -> R.string.skill_checkout
 }

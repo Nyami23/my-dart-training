@@ -6,13 +6,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Der Katalog der Kategorien A bis E (docs/TRAINING_GAMES.md, docs/ACCEPTANCE_TESTS.md T24). */
+/** Der Katalog der Kategorien A bis F (docs/TRAINING_GAMES.md, docs/ACCEPTANCE_TESTS.md T24). */
 class GameCatalogTest {
 
     @Test
-    fun `the catalog holds the 34 exercises of categories A to E`() {
+    fun `the catalog holds the 47 exercises of categories A to F`() {
         // A3 und A4 sind seit Issue #9 in A2 aufgegangen (siehe GameCatalog.kt).
-        assertEquals(34, GameCatalog.entries.size)
+        assertEquals(47, GameCatalog.entries.size)
     }
 
     @Test
@@ -29,6 +29,7 @@ class GameCatalogTest {
             SkillGroup.Doubles to 'C',
             SkillGroup.Triples to 'D',
             SkillGroup.Bull to 'E',
+            SkillGroup.Checkout to 'F',
         )
         GameCatalog.entries.forEach { entry ->
             assertEquals("Falsche Gruppe für ${entry.id}", letters[entry.skill], entry.id.first())
@@ -149,6 +150,34 @@ class GameCatalogTest {
         val entry = GameCatalog.find("E6")!!
         assertEquals(InputKind.FieldPerDart, entry.factory!!.inputKind)
         assertEquals(33, entry.defaultSettings.plannedVisits)
+    }
+
+    @Test
+    fun `F1, F2 and F3 are playable, the other F exercises still wait`() {
+        listOf("F1", "F2", "F3").forEach { id ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id ist nicht spielbar", entry!!.playable)
+        }
+        listOf("F4", "F5", "F8", "F9", "F11", "F14", "F15", "F16", "F17", "F18").forEach { id ->
+            val entry = GameCatalog.find(id)
+            assertNotNull("$id fehlt im Katalog", entry)
+            assertTrue("$id sollte noch nicht spielbar sein", entry!!.playable == false)
+        }
+    }
+
+    @Test
+    fun `F1, F2 and F3 use a total score per visit`() {
+        listOf("F1", "F2", "F3").forEach { id ->
+            assertEquals(InputKind.TotalScore, GameCatalog.find(id)!!.factory!!.inputKind)
+        }
+    }
+
+    @Test
+    fun `F2 scores fewer darts as the better result, F1 and F3 do not`() {
+        assertTrue(GameCatalog.find("F2")!!.lowerIsBetter)
+        assertTrue(!GameCatalog.find("F1")!!.lowerIsBetter)
+        assertTrue(!GameCatalog.find("F3")!!.lowerIsBetter)
     }
 
     @Test

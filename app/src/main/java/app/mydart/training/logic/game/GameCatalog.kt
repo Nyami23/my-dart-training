@@ -2,8 +2,8 @@ package app.mydart.training.logic.game
 
 import kotlin.random.Random
 
-/** Fähigkeitsgruppe einer Übung, entspricht den Abschnitten A bis E in docs/TRAINING_GAMES.md. */
-enum class SkillGroup { Scoring, Singles, Doubles, Triples, Bull }
+/** Fähigkeitsgruppe einer Übung, entspricht den Abschnitten A bis F in docs/TRAINING_GAMES.md. */
+enum class SkillGroup { Scoring, Singles, Doubles, Triples, Bull, Checkout }
 
 /**
  * Erzeugt einen Spiellauf, ohne den Zustandstyp der Übung nach außen zu tragen.
@@ -40,7 +40,7 @@ data class GameEntry(
 }
 
 /**
- * Alle Übungen der Kategorien A bis E (36 IDs, docs/TRAINING_GAMES.md).
+ * Alle Übungen der Kategorien A bis F (47 IDs, docs/TRAINING_GAMES.md).
  *
  * Der Katalog liegt im Code und nicht in der Datenbank: Die IDs sind verbindlich und ändern sich
  * nicht durch Nutzereingaben. Was eine gespielte Einheit tatsächlich verwendet hat, steht als
@@ -215,6 +215,40 @@ object GameCatalog {
             GameSettings(plannedVisits = BullSwitchGame.DEFAULT_PLANNED_VISITS),
             factory = GameFactory { BullSwitchGame() },
         ),
+
+        GameEntry(
+            "F1", "121 Checkout", SkillGroup.Checkout,
+            GameSettings(
+                startRest = CheckoutPracticeGame.DEFAULT_START_REST,
+                plannedDarts = CheckoutPracticeGame.DEFAULT_PLANNED_DARTS,
+            ),
+            factory = GameFactory { CheckoutPracticeGame() },
+        ),
+        GameEntry(
+            "F2", "170 Checkout", SkillGroup.Checkout,
+            GameSettings(
+                startRest = CheckoutSprintGame.DEFAULT_START_REST,
+                plannedVisits = CheckoutSprintGame.DEFAULT_ROUNDS,
+            ),
+            factory = GameFactory { CheckoutSprintGame() },
+            lowerIsBetter = true,
+        ),
+        GameEntry(
+            "F3", "Catch 40", SkillGroup.Checkout,
+            factory = GameFactory { CatchFortyGame() },
+        ),
+        GameEntry("F4", "2-Dart-Finishes", SkillGroup.Checkout),
+        GameEntry("F5", "3-Dart-Finishes", SkillGroup.Checkout),
+        GameEntry("F8", "Random Checkout", SkillGroup.Checkout),
+        GameEntry("F9", "Checkout Ladder", SkillGroup.Checkout),
+        GameEntry("F11", "Mid Finishes", SkillGroup.Checkout),
+        GameEntry("F14", "Lieblingsfinishes", SkillGroup.Checkout),
+        // F15 wartet wie B8/C6/D6 auf die 30-Tage-Schwächenauswertung aus 0.6.0
+        // (docs/TRAINING_GAMES.md: "Bei Datenmangel wie C6").
+        GameEntry("F15", "Problemfinishes", SkillGroup.Checkout),
+        GameEntry("F16", "Setup Training", SkillGroup.Checkout),
+        GameEntry("F17", "Checkout-Rechner", SkillGroup.Checkout),
+        GameEntry("F18", "Checkout-Quiz", SkillGroup.Checkout),
     )
 
     private val byId: Map<String, GameEntry> = entries.associateBy { it.id }

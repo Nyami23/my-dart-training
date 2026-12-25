@@ -20,8 +20,8 @@ android {
         applicationId = "app.mydart.training"
         minSdk = 34
         targetSdk = 37
-        versionCode = 13
-        versionName = "0.4.6"
+        versionCode = 14
+        versionName = "0.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
