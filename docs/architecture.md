@@ -266,6 +266,18 @@ beenden die Runde automatisch ohne Checkout), F3 (2-Dart-Checkout gibt 3 Punkte,
 beschriebenen, noch vor der Auslieferung behobenen `training_soon`-Bug gefunden, siehe
 `protokoll/0.5.1-kategorie-f-teil1.md`.
 
+## Feedback Runde 1 (0.5.2)
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| 99 statt 100 Darts (A2, A10, B6, C4, D3, D5, E1) | `DEFAULT_DARTS`/`DEFAULT_PLANNED_DARTS` bei allen sieben Übungen von 100 auf 99 gesetzt, vier Titel mit "100" im Namen umbenannt ("100 Darts" → "99 Darts" usw.) | 99 ist durch 3 teilbar (33 volle Aufnahmen), 100 endet mit einer unvollständigen letzten Aufnahme. Stellt die Konsistenz zu B5, C11 und D8 her, die schon immer 99 nutzten. Nutzerfeedback 12/2026. |
+| Around the Clock (B1, C2, D1): Modus "Fortlaufend" | Neue Einstellung auf dem Info-Bildschirm vor dem Start: "Je Aufnahme" (Standard, heutiges Verhalten) oder "Fortlaufend" (Ziel wechselt sofort nach einem Treffer, auch innerhalb derselben Aufnahme) | Ursprünglich als erzwungene Verhaltensänderung angefragt, dann vom Nutzer selbst zu einer Option revidiert, um das bestehende Verhalten nicht zu verlieren. Über `GameSettings.extras` gespeichert (wie der Zufalls-Startwert), bleibt bei "Nochmal spielen" erhalten. |
+| `TrainingGame.liveTargets()` als neue, defaultimplementierte Methode | Zusätzlich zu `targets(state)` (fest für die ganze Aufnahme) gibt es jetzt `liveTargets(state, draftSoFar)`, das aus der schon eingegebenen, aber noch nicht gebuchten Aufnahme das Ziel für den nächsten offenen Dart berechnet; nur B1/C2/D1 überschreiben sie | Die 3-Dart-Aufnahme wird weiterhin als Ganzes gebucht (gleicher Booking-Takt wie "Je Aufnahme", kein 3-Sekunden-Delay nach jedem einzelnen Dart), aber die Zielanzeige soll sich schon beim Eintippen aktualisieren. Eine Alternative (jeder Dart als eigene 1-Dart-Aufnahme) wurde verworfen, weil sie "Fortlaufend" durch den Auto-Buchungs-Delay langsamer gemacht hätte als "Je Aufnahme" — das Gegenteil der gewünschten Wirkung. |
+| C2/D1: 15-Fehlwürfe-Deckel pro Dart statt pro Aufnahme in "Fortlaufend" | `applyPerHit` prüft den Deckel nach jedem einzelnen Dart, nicht erst am Ende der Aufnahme | Im Modus "Fortlaufend" kann eine Aufnahme mehrere Ziele durchlaufen; der Deckel muss sich auf das jeweils aktuelle Ziel beziehen, nicht auf die ganze Aufnahme, sonst würde ein Zielwechsel mitten in der Aufnahme den Fehlwurf-Zähler des neuen Ziels falsch vorbelegen. |
+| `playAgain()` behält andere `extras` | Vorher `settings.copy(extras = "")`, jetzt `settings.withoutExtra(GameExtras.SEED_KEY)` | Hätte sonst bei jedem "Nochmal spielen" den gewählten Zielwechsel-Modus stillschweigend auf "Je Aufnahme" zurückgesetzt. Nur der sitzungsgebundene Zufalls-Startwert soll beim Neustart verschwinden. |
+| Infotext größer statt Info-Icon | `bodyMedium` → `bodyLarge` im Infotext vor einer Übung | Einfacher umzusetzen als ein zusätzliches Icon mit eigenem Klickziel, kein zusätzlicher Interaktionsschritt. Nutzerfeedback 12/2026. |
+| Trainingsliste merkt sich die Scroll-Position | `ScrollState` liegt jetzt in `MainContent` (`MyDartApp.kt`) statt in `TrainingScreen` selbst, mit `rememberSaveable(saver = ScrollState.Saver)` | `TrainingScreen` wird beim Öffnen einer Übung aus der Komposition entfernt (manuelles `when` in `MainContent`, keine Jetpack Navigation) und beim Zurückgehen neu aufgebaut; ein dort selbst gehaltener Scroll-Status ginge dabei jedes Mal verloren. `MainContent` bleibt über diesen Wechsel hinweg komponiert. |
+
 ## Entscheidungen
 
 | Thema | Entscheidung | Begründung |
