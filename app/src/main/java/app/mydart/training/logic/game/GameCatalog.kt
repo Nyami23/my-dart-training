@@ -237,12 +237,12 @@ object GameCatalog {
             "F3", "Catch 40", SkillGroup.Checkout,
             factory = GameFactory { CatchFortyGame() },
         ),
-        GameEntry("F4", "2-Dart-Finishes", SkillGroup.Checkout),
-        GameEntry("F5", "3-Dart-Finishes", SkillGroup.Checkout),
-        GameEntry("F8", "Random Checkout", SkillGroup.Checkout),
-        GameEntry("F9", "Checkout Ladder", SkillGroup.Checkout),
-        GameEntry("F11", "Mid Finishes", SkillGroup.Checkout),
-        GameEntry("F14", "Lieblingsfinishes", SkillGroup.Checkout),
+        GameEntry("F4", "2-Dart-Finishes", SkillGroup.Checkout, factory = GameFactory { TwoDartFinishesGame() }),
+        GameEntry("F5", "3-Dart-Finishes", SkillGroup.Checkout, factory = GameFactory { ThreeDartFinishesGame() }),
+        GameEntry("F8", "Random Checkout", SkillGroup.Checkout, factory = GameFactory { RandomCheckoutGame() }),
+        GameEntry("F9", "Checkout Ladder", SkillGroup.Checkout, factory = GameFactory { CheckoutLadderGame() }),
+        GameEntry("F11", "Mid Finishes", SkillGroup.Checkout, factory = GameFactory { MidFinishesGame() }),
+        GameEntry("F14", "Lieblingsfinishes", SkillGroup.Checkout, factory = GameFactory { FavouriteFinishesGame() }),
         // F15 wartet wie B8/C6/D6 auf die 30-Tage-Schwächenauswertung aus 0.6.0
         // (docs/TRAINING_GAMES.md: "Bei Datenmangel wie C6").
         GameEntry("F15", "Problemfinishes", SkillGroup.Checkout),
