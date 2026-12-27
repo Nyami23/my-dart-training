@@ -12,7 +12,7 @@ data class BullPracticeState(
 }
 
 /**
- * E1 100 Darts at Bull: 100 Darts frei auf das Bull, pro Dart Miss, 25 (äußeres Bull) oder 50
+ * E1 99 Darts at Bull: 99 Darts frei auf das Bull, pro Dart Miss, 25 (äußeres Bull) oder 50
  * (Bullseye) erfassen (docs/TRAINING_GAMES.md, E1).
  *
  * Vorschlag: Die Spezifikation führt zusätzlich künstliche Trainingspunkte (0/1/2) getrennt von
@@ -35,7 +35,7 @@ class BullPracticeGame : TrainingGame<BullPracticeState> {
 
     override fun categoryOptions(state: BullPracticeState): List<HitCategory> = CATEGORIES
 
-    /** Die letzte Aufnahme kann kürzer sein: 100 Darts gehen nicht glatt durch drei auf. */
+    /** Kürzer, falls eine abweichende Dartzahl nicht glatt durch drei aufgeht. */
     override fun dartsInNextVisit(state: BullPracticeState): Int =
         (state.plannedDarts - state.dartsThrown).coerceIn(0, DARTS_PER_VISIT)
 
@@ -73,7 +73,8 @@ class BullPracticeGame : TrainingGame<BullPracticeState> {
 
     companion object {
         const val UNIT_POINTS = "points"
-        const val DEFAULT_PLANNED_DARTS = 100
+        /** Durch 3 teilbar: 33 volle Aufnahmen statt einer unvollständigen letzten. */
+        const val DEFAULT_PLANNED_DARTS = 99
         private const val DARTS_PER_VISIT = 3
         const val TARGET_LABEL = "Bull"
 

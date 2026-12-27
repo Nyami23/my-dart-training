@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** A2 bis A4: 100 Darts auf eine Zahl (docs/TRAINING_GAMES.md). */
+/** A2: 99 Darts auf eine Zahl (docs/TRAINING_GAMES.md). */
 class TargetPracticeGameTest {
 
     private val game = TargetPracticeGame("A2", 20)
@@ -16,7 +16,7 @@ class TargetPracticeGameTest {
     @Test
     fun `the default target is the one of the exercise`() {
         assertEquals(20, start().target)
-        assertEquals(100, start().plannedDarts)
+        assertEquals(99, start().plannedDarts)
     }
 
     @Test
@@ -50,8 +50,17 @@ class TargetPracticeGameTest {
     }
 
     @Test
-    fun `the last visit of 100 darts holds a single dart`() {
+    fun `all 99 default darts fit evenly into 33 visits`() {
         var state = start()
+        repeat(33) { state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.OtherMiss })).state }
+        assertEquals(99, state.dartsThrown)
+        assertTrue(game.isFinished(state))
+        assertEquals(0, game.dartsInNextVisit(state))
+    }
+
+    @Test
+    fun `a custom darts count that does not divide by three ends with a shorter visit`() {
+        var state = start(GameSettings(plannedDarts = 100))
         repeat(33) { state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.OtherMiss })).state }
         assertEquals(99, state.dartsThrown)
         assertEquals(1, game.dartsInNextVisit(state))

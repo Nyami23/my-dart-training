@@ -37,12 +37,12 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `A2 is playable with a free target and 100 darts`() {
+    fun `A2 is playable with a free target and 99 darts`() {
         val entry = GameCatalog.find("A2")
         assertNotNull("A2 fehlt im Katalog", entry)
         assertTrue("A2 ist nicht spielbar", entry!!.playable)
         assertEquals(20, entry.defaultSettings.target)
-        assertEquals(100, entry.defaultSettings.plannedDarts)
+        assertEquals(99, entry.defaultSettings.plannedDarts)
         assertEquals(InputKind.CategoryPerDart, entry.factory!!.inputKind)
     }
 
@@ -100,10 +100,10 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `C4 defaults to double 20 and 100 darts`() {
+    fun `C4 defaults to double 20 and 99 darts`() {
         val entry = GameCatalog.find("C4")!!
         assertEquals(20, entry.defaultSettings.target)
-        assertEquals(100, entry.defaultSettings.plannedDarts)
+        assertEquals(99, entry.defaultSettings.plannedDarts)
     }
 
     @Test
@@ -123,10 +123,10 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `D3 defaults to triple 20 and 100 darts`() {
+    fun `D3 defaults to triple 20 and 99 darts`() {
         val entry = GameCatalog.find("D3")!!
         assertEquals(20, entry.defaultSettings.target)
-        assertEquals(100, entry.defaultSettings.plannedDarts)
+        assertEquals(99, entry.defaultSettings.plannedDarts)
     }
 
     @Test

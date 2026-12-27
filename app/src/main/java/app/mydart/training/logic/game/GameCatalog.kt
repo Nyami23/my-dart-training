@@ -53,7 +53,7 @@ object GameCatalog {
         // Regel wie A2 (TargetPracticeGame) und dasselbe freie Zielwahlfeld in der Oberfläche.
         // Issue #9: zu einem Eintrag zusammengelegt, wie bei den analogen Übungen C4, D3 und E1,
         // die auch nur eine ID je Ring haben. Siehe docs/architecture.md, "0.4.3 · Issue #9".
-        targetPractice("A2", "100 Darts", 20),
+        targetPractice("A2", "99 Darts", 20),
         GameEntry(
             "A5", "Highscore", SkillGroup.Scoring,
             GameSettings(plannedVisits = HighscoreGame.DEFAULT_VISITS),
@@ -127,7 +127,7 @@ object GameCatalog {
             lowerIsBetter = true,
         ),
         GameEntry(
-            "C4", "100 Darts at Double", SkillGroup.Doubles,
+            "C4", "99 Darts at Double", SkillGroup.Doubles,
             GameSettings(target = DoublePracticeGame.DEFAULT_TARGET, plannedDarts = DoublePracticeGame.DEFAULT_DARTS),
             factory = GameFactory { DoublePracticeGame() },
         ),
@@ -168,7 +168,7 @@ object GameCatalog {
             lowerIsBetter = true,
         ),
         GameEntry(
-            "D3", "100 Darts at Triple", SkillGroup.Triples,
+            "D3", "99 Darts at Triple", SkillGroup.Triples,
             GameSettings(target = TriplePracticeGame.DEFAULT_TARGET, plannedDarts = TriplePracticeGame.DEFAULT_DARTS),
             factory = GameFactory { TriplePracticeGame() },
         ),
@@ -196,7 +196,7 @@ object GameCatalog {
         ),
 
         GameEntry(
-            "E1", "100 Darts at Bull", SkillGroup.Bull,
+            "E1", "99 Darts at Bull", SkillGroup.Bull,
             GameSettings(plannedDarts = BullPracticeGame.DEFAULT_PLANNED_DARTS),
             factory = GameFactory { BullPracticeGame() },
         ),

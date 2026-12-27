@@ -14,7 +14,7 @@ class ScoringSwitchGameTest {
 
     private val game = ScoringSwitchGame()
 
-    private fun start(plannedDarts: Int = 100) =
+    private fun start(plannedDarts: Int = 99) =
         game.start(GameSettings(plannedDarts = plannedDarts, extras = "seed=42"), Random(0))
 
     @Test

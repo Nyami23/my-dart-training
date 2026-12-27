@@ -69,7 +69,7 @@ class TrainingSessionViewModelTest {
         assertEquals("A2", state.entry.id)
         assertEquals(SessionPhase.Info, state.phase)
         assertEquals(20, state.settings.target)
-        assertEquals(100, state.settings.plannedDarts)
+        assertEquals(99, state.settings.plannedDarts)
     }
 
     @Test
