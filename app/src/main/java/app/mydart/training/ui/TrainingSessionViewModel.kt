@@ -78,6 +78,12 @@ data class TrainingSessionUiState(
     val hitCountDraft: Int? = null,
     /** Höchste wählbare Trefferzahl bei [InputKind.HitCount], sonst ohne Bedeutung. */
     val maxHitCount: Int = 0,
+    /**
+     * Darts, die eine Aufnahme bei [InputKind.TotalScore] höchstens umfasst. Meist drei, aber
+     * z. B. bei F4 nur zwei (docs/TRAINING_GAMES.md) – begrenzt die Dartzahl-Abfrage nach Checkout
+     * oder Bust.
+     */
+    val maxTotalDarts: Int = ScoreRules.DARTS_PER_VISIT,
     val progress: GameProgress = GameProgress(0, 0, null),
     /** Maßeinheit des Ergebnisses, etwa "points" oder "darts" (siehe [InputKind]-Regelmodule). */
     val resultUnit: String? = null,
@@ -304,7 +310,7 @@ class TrainingSessionViewModel(
         if (active.totalFinishesWithCheckout(total)) {
             change { it.copy(pendingDartCount = PendingDartCount.Checkout(total), totalError = null) }
         } else {
-            bookTotal(total, ScoreRules.DARTS_PER_VISIT)
+            bookTotal(total, active.dartsInNextVisit)
         }
     }
 
@@ -678,6 +684,7 @@ class TrainingSessionViewModel(
                 pendingFieldSegment = null,
                 hitCountDraft = null,
                 maxHitCount = darts,
+                maxTotalDarts = darts,
                 progress = active.progress,
                 resultUnit = active.resultUnit,
                 lowerIsBetter = active.lowerIsBetter,

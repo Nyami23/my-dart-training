@@ -153,6 +153,12 @@
     <string name="game_info_checkout_practice">Check out from the start rest (121 by default) again and again until the dart budget runs out. Enter the total score of each visit; after a checkout you confirm the darts actually thrown, then the rest resets for another attempt. Use the Bust button if a visit does not count.</string>
     <string name="game_info_checkout_sprint">Ten rounds from 170. Each round is at most nine darts: enter the total score per visit, or confirm the darts thrown on an earlier checkout. Fewer darts across all rounds is better; without a finish after nine darts the round ends and the next one restarts at 170.</string>
     <string name="game_info_catch_forty">40 rounds with rest values from 61 to 100, one after another. Each round is at most six darts; a quicker checkout scores more points, and you move on to the next number either way. Enter the total score per visit, or confirm the darts thrown on a checkout.</string>
+    <string name="game_info_two_dart_finishes">20 random rests from 41 to 110 that can be checked out with at most two darts. Enter the total score and confirm the darts thrown (1 or 2). You move on to the next task either way, even without a checkout.</string>
+    <string name="game_info_three_dart_finishes">Like 2-Dart-Finishes, but 20 random rests from 41 to 170 with at most three darts. A checkout with fewer darts counts just as well.</string>
+    <string name="game_info_random_checkout">20 random rests from 61 to 170, at most nine darts per task (up to three visits). Enter the total score per visit, or confirm the darts thrown on a checkout. Without a finish after nine darts you move on to the next number.</string>
+    <string name="game_info_checkout_ladder">20 rounds, starting at rest 61, at most six darts per round. A checkout raises the next rest by 5, a miss lowers it by 1, capped between 2 and 170.</string>
+    <string name="game_info_mid_finishes">20 random rests from 41 to 80, at most six darts per round. Enter the total score per visit, or confirm the darts thrown on a checkout.</string>
+    <string name="game_info_favourite_finishes">Your own list of rests, 20 rounds with at most six darts per rest, fixed or random order. Without your own list, common beginner finishes are used as a suggestion.</string>
     <string name="game_time_remaining">Time left %1$s</string>
     <string name="game_progress">Dart %1$d of %2$d</string>
     <string name="game_visit">Visit %1$d</string>
