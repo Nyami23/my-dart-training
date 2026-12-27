@@ -1,6 +1,6 @@
 # Architektur und Entscheidungen
 
-Stand: Version 0.4.2 (Schritt 3, Kategorie B). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
+Stand: Version 0.5.3 (Kategorie F, Finishvarianten ohne Routensuche). Dieses Dokument wächst mit jeder Version. Die Vorgaben stehen in `TECHNICAL_SPECIFICATION.md`, hier steht, was tatsächlich gebaut wurde und warum.
 
 ### Versionsnummern in Phase "0.4.0"
 Die Roadmap-Phase "0.4.0" (Trainingseinheiten, Kategorien A bis E) ist in Schritte aufgeteilt, jeder mit eigener, steigender Version: Schritt 1 (`0.4.0`) deckte A2 bis A4 ab, Schritt 2 (`0.4.1`) den Rest von Kategorie A. Schritt 3 (`0.4.2`, dieser Schritt) deckt nur Kategorie B ab (B1, B3, B5, B6, B7, B9, B10), statt wie ursprünglich vorgesehen mehrere Kategorien auf einmal — der vorherige Schritt war bereits groß, deshalb enger geschnitten. B8 wartet auf C6 (gleiche Datenmangel-Regel, siehe unten). Kategorien C, D und E folgen in weiteren, noch nicht nummerierten Schritten. Die Phase gilt erst als abgeschlossen, wenn alle 36 Varianten stehen.
@@ -277,6 +277,39 @@ beschriebenen, noch vor der Auslieferung behobenen `training_soon`-Bug gefunden,
 | `playAgain()` behält andere `extras` | Vorher `settings.copy(extras = "")`, jetzt `settings.withoutExtra(GameExtras.SEED_KEY)` | Hätte sonst bei jedem "Nochmal spielen" den gewählten Zielwechsel-Modus stillschweigend auf "Je Aufnahme" zurückgesetzt. Nur der sitzungsgebundene Zufalls-Startwert soll beim Neustart verschwinden. |
 | Infotext größer statt Info-Icon | `bodyMedium` → `bodyLarge` im Infotext vor einer Übung | Einfacher umzusetzen als ein zusätzliches Icon mit eigenem Klickziel, kein zusätzlicher Interaktionsschritt. Nutzerfeedback 12/2026. |
 | Trainingsliste merkt sich die Scroll-Position | `ScrollState` liegt jetzt in `MainContent` (`MyDartApp.kt`) statt in `TrainingScreen` selbst, mit `rememberSaveable(saver = ScrollState.Saver)` | `TrainingScreen` wird beim Öffnen einer Übung aus der Komposition entfernt (manuelles `when` in `MainContent`, keine Jetpack Navigation) und beim Zurückgehen neu aufgebaut; ein dort selbst gehaltener Scroll-Status ginge dabei jedes Mal verloren. `MainContent` bleibt über diesen Wechsel hinweg komponiert. |
+
+## Finishvarianten ohne Routensuche (0.5.3)
+
+F4, F5, F8, F9, F11 und F14 (sechs der verbleibenden acht Übungen von Kategorie F) sind jetzt spielbar. Alle sechs
+validieren weiterhin nur über `ScoreRules.canFinish`/`X01Rules.checkTotal`, ob ein Rest grundsätzlich auschecken
+lässt — **ohne** zu wissen, welcher Weg dahin der beste ist. Die eigentliche Routensuche (bevorzugte Doppel,
+Stellwege, 70/30-Gewichtung) ist bewusst zurückgestellt und betrifft erst F16–F18, siehe Abschnitt
+"Routensuche (Entwurf, noch nicht gebaut)" unten.
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| `X01Rules.checkTotal(..., maxDarts: Int = ScoreRules.DARTS_PER_VISIT)` | Neuer optionaler Parameter statt der bisher festen 3 | F4 braucht pro Versuch nur 2 Darts statt 3. Rückwärtskompatibel (Standardwert 3), alle anderen Aufrufer unverändert. Ein Rest wie 99 ist mit 2 Darts zwar als Summe erreichbar (T19+T14), aber nicht als Doppel-Finish — `checkTotal` liefert dafür korrekt `CannotFinish`, nicht `NotReachable`. |
+| `TrainingSessionUiState.maxTotalDarts` + `DartCountDialog(1..state.maxTotalDarts)` | Der "Wie viele Darts"-Dialog zeigt jetzt je Übung 1 bis `dartsInNextVisit()` Knöpfe, vorher immer fest 1–3 | Ohne diese Änderung hätte F4 nach einem Checkout trotzdem 3 Darts zur Auswahl angeboten, obwohl nur maximal 2 geworfen werden. Manuell im Emulator bestätigt: F4 zeigt nur "1"/"2", F9 weiterhin "1"/"2"/"3" (Einzelbesuch bleibt bei 3). |
+| `confirmTotal()`: nicht-Checkout bucht `active.dartsInNextVisit` statt fest 3 | Eine normale (nicht auschecken, nicht Bust) Eingabe hat per Definition den ganzen Budget-Rahmen des Versuchs verbraucht | Folgerichtig aus dem vorigen Punkt: Sonst hätte F4 bei einem Fehlversuch weiterhin 3 Darts gebucht statt der tatsächlichen 2. Im Emulator verifiziert (Dart-Zähler sprang korrekt von 2 auf 4, nicht auf 5). |
+| Reichweiten-Filter nur bei F4 und F5, nicht bei F8/F9/F11/F14 | F4 (2 Darts) und F5 (3 Darts) ziehen ihre 20 Zufallswerte nur aus mit `ScoreRules.canFinish` geprüften Resten (schließt z. B. 99/105 bei F4, die sieben 3-Dart-Bogeys bei F5 aus); F8 (9 Darts), F9 (Leiter, 6 Darts/Runde), F11 (6 Darts, Bereich 41–80) und F14 (6 Darts) brauchen keinen Filter | Mit mehr als einem 3-Dart-Besuch lässt sich praktisch jeder Rest im jeweiligen Bereich lösen (zur Not über einen Zwischenwurf), das deckt sich mit der unabhängigen Berechnung aus dem Opus-Entwurf der Routensuche. F11s Bereich 41–80 liegt ohnehin komplett unterhalb der 3-Dart-Bogeys, ein einzelner Besuch reicht immer. |
+| F14 Lieblingsfinishes: eine Liste, kein mehrere benannte Listen | `GameSettings.extra("finishes")` (kommagetrennt) + `extra("order")` ("fixed"/"random"), ohne eigene Listen-Verwaltung; Fallback `40, 32, 24, 20, 16, 12`, wenn keine eigene Liste hinterlegt ist | Nutzerentscheidung: "Eine Liste zum Start" statt mehrerer benannter Listen, um keine zusätzliche Verwaltungsoberfläche zu brauchen. Eine Eingabemaske für die eigene Liste existiert in diesem Schritt noch nicht (nur die Spiellogik liest die Einstellung); das Anlegen einer eigenen Liste in der Oberfläche ist ein offener Punkt für einen späteren Schritt. |
+| F9 Checkout Ladder: `+5` nach Checkout, `-1` nach Fehlversuch, Begrenzung auf 2–170 | Start bei Rest 61 | Manuell im Emulator bestätigt (Checkout von 40 → nächster Rest 45). Begrenzung verhindert, dass die Leiter unter den kleinsten bzw. über den größten sinnvollen Rest hinausläuft. |
+| "Fehlversuche am Ende wiederholen" (laut Spec-Text bei F3/F4/F5/F11 "optional") weiterhin nicht gebaut | Keine Änderung gegenüber F1–F3 | Bereits dort zurückgestellt (siehe `protokoll/0.5.1-kategorie-f-teil1.md`), hier aus Konsistenzgründen genauso gehandhabt. Offener Punkt für einen späteren Schritt. |
+
+### Routensuche (Entwurf, noch nicht gebaut)
+Für F16 (Setup Training), F17 (Checkout-Rechner) und F18 (Checkout-Quiz) braucht es mehr als "ist der Rest
+auschecken-fähig": Es muss der *beste* Weg vorgeschlagen werden (bevorzugtes Doppel, Stellweg bei den sieben
+"Bogey Numbers", 70/30-Gewichtung bei zwei gleichwertigen Wegen). Ein Entwurf dafür (Module `DoublePreferences`,
+`CheckoutRoutes`, `CheckoutAdvisor`, in sieben kleinen PRs) wurde ausgearbeitet; drei Regelfragen daraus sind
+bereits mit dem Nutzer geklärt und gelten für die spätere Umsetzung:
+
+| Frage | Entscheidung |
+|---|---|
+| Stärke der Doppel-Präferenz | Spürbar, aber moderat — ein Wunschdoppel verschiebt die Wahl, rechtfertigt aber keinen unnötigen Extra-Dart (z. B. bei 130 reicht D8 statt D16). |
+| Bull bei Resten wie 50/110 | Gleichwertig zu einem normalen Doppel behandelt, nicht wie im Spec-Wortlaut ("Bull nur wenn keine gleich kurze Alternative") besonders benachteiligt — bewusste Abweichung vom Spec-Wortlaut, als Vorschlag umgesetzt. |
+| Markieren eines Doppels als bevorzugt/zu vermeiden | Dreistufig per Antippen (neutral → bevorzugt → vermeiden je Doppelfeld, an Farbe/Symbol erkennbar). |
+
+Die Implementierung selbst ist noch nicht beauftragt und folgt in einem eigenen, späteren Schritt.
 
 ## Entscheidungen
 

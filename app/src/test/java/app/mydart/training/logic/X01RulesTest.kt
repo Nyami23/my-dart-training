@@ -103,6 +103,18 @@ class X01RulesTest {
     }
 
     @Test
+    fun `maxDarts narrows what counts as reachable or finishable, for exercises with fewer than three darts`() {
+        // 100 braucht mit höchstens zwei Darts T20/D20, ist also auch dort lösbar (F4).
+        assertTrue(X01Rules.checkTotal(100, 100, FinishRule.DoubleOut, maxDarts = 2) is TotalCheck.Accepted)
+        // 99 ist als Summe mit zwei Darts werfbar (T19, T14), aber nicht auschecken (kein Doppel dabei).
+        assertEquals(
+            TotalCheck.Rejected(RejectReason.CannotFinish),
+            X01Rules.checkTotal(99, 99, FinishRule.DoubleOut, maxDarts = 2),
+        )
+        assertTrue(X01Rules.checkTotal(99, 99, FinishRule.DoubleOut, maxDarts = 3) is TotalCheck.Accepted)
+    }
+
+    @Test
     fun `an accepted total keeps the darts unknown`() {
         val visit = (X01Rules.checkTotal(501, 100, FinishRule.DoubleOut) as TotalCheck.Accepted).visit
         assertEquals(401, visit.restAfter)

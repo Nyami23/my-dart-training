@@ -304,7 +304,7 @@ private fun PlaySection(state: TrainingSessionUiState, viewModel: TrainingSessio
         }
     }
 
-    state.pendingDartCount?.let { DartCountDialog(viewModel) }
+    state.pendingDartCount?.let { DartCountDialog(state, viewModel) }
 }
 
 @Composable
@@ -521,13 +521,13 @@ private fun TotalScoreKeys(state: TrainingSessionUiState, viewModel: TrainingSes
 }
 
 @Composable
-private fun DartCountDialog(viewModel: TrainingSessionViewModel) {
+private fun DartCountDialog(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
     AlertDialog(
         onDismissRequest = viewModel::dismissDartCount,
         title = { Text(stringResource(R.string.game_pick_darts)) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (1..3).forEach { darts ->
+                (1..state.maxTotalDarts).forEach { darts ->
                     TextButton(onClick = { viewModel.pickDartCount(darts) }) { Text(darts.toString()) }
                 }
             }
@@ -789,6 +789,12 @@ private fun infoRes(gameId: String): Int? = when (gameId) {
     "F1" -> R.string.game_info_checkout_practice
     "F2" -> R.string.game_info_checkout_sprint
     "F3" -> R.string.game_info_catch_forty
+    "F4" -> R.string.game_info_two_dart_finishes
+    "F5" -> R.string.game_info_three_dart_finishes
+    "F8" -> R.string.game_info_random_checkout
+    "F9" -> R.string.game_info_checkout_ladder
+    "F11" -> R.string.game_info_mid_finishes
+    "F14" -> R.string.game_info_favourite_finishes
     else -> null
 }
 

@@ -153,13 +153,13 @@ class GameCatalogTest {
     }
 
     @Test
-    fun `F1, F2 and F3 are playable, the other F exercises still wait`() {
-        listOf("F1", "F2", "F3").forEach { id ->
+    fun `F1 through F14 except F15 are playable, F15 to F18 still wait`() {
+        listOf("F1", "F2", "F3", "F4", "F5", "F8", "F9", "F11", "F14").forEach { id ->
             val entry = GameCatalog.find(id)
             assertNotNull("$id fehlt im Katalog", entry)
             assertTrue("$id ist nicht spielbar", entry!!.playable)
         }
-        listOf("F4", "F5", "F8", "F9", "F11", "F14", "F15", "F16", "F17", "F18").forEach { id ->
+        listOf("F15", "F16", "F17", "F18").forEach { id ->
             val entry = GameCatalog.find(id)
             assertNotNull("$id fehlt im Katalog", entry)
             assertTrue("$id sollte noch nicht spielbar sein", entry!!.playable == false)
