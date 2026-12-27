@@ -86,15 +86,19 @@ object X01Rules {
     /**
      * Prüft einen Gesamtscore für eine ganze Aufnahme. Ungültiges wird mit Grund abgelehnt,
      * statt es zu "reparieren" (docs/UI_UX.md: bisherige Eingabe bleibt erhalten).
+     *
+     * [maxDarts] begrenzt eine Aufnahme auf weniger als die üblichen drei Darts, etwa F4
+     * (höchstens zwei Darts je Aufgabe, docs/TRAINING_GAMES.md). Mit drei Darts unlösbare Reste
+     * wie 99 oder 105 fallen dadurch automatisch aus dem lösbaren Bereich, ohne eigenen Sonderfall.
      */
-    fun checkTotal(restBefore: Int, total: Int, rule: FinishRule): TotalCheck {
-        if (!ScoreRules.isPossibleTotal(total, ScoreRules.DARTS_PER_VISIT)) {
+    fun checkTotal(restBefore: Int, total: Int, rule: FinishRule, maxDarts: Int = ScoreRules.DARTS_PER_VISIT): TotalCheck {
+        if (!ScoreRules.isPossibleTotal(total, maxDarts)) {
             return TotalCheck.Rejected(RejectReason.NotReachable)
         }
         if (total > restBefore) return TotalCheck.Rejected(RejectReason.ExceedsRest)
         val restAfter = restBefore - total
         if (restAfter == 0) {
-            return if (ScoreRules.canFinish(restBefore, ScoreRules.DARTS_PER_VISIT, rule)) {
+            return if (ScoreRules.canFinish(restBefore, maxDarts, rule)) {
                 TotalCheck.Accepted(Visit(restBefore, 0, VisitOutcome.Checkout, null))
             } else {
                 TotalCheck.Rejected(RejectReason.CannotFinish)
