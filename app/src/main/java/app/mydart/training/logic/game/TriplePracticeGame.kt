@@ -3,7 +3,7 @@ package app.mydart.training.logic.game
 import kotlin.random.Random
 
 /**
- * Stand einer Übung "100 Darts auf ein Triple".
+ * Stand einer Übung "99 Darts auf ein Triple".
  *
  * Die Einordnungen stehen in Wurfreihenfolge, damit später Serien und der Verlauf ausgewertet
  * werden können, ohne sie zu rekonstruieren (wie bei C4, docs/TRAINING_GAMES.md).
@@ -18,14 +18,12 @@ data class TriplePracticeState(
 }
 
 /**
- * D3 100 Darts at Triple: 100 Darts auf ein frei wählbares Triple, voreingestellt T20
+ * D3 99 Darts at Triple: 99 Darts auf ein frei wählbares Triple, voreingestellt T20
  * (docs/TRAINING_GAMES.md, D3). Gewertet wird binär je Dart: Treffer, innen (kleines Single statt
  * Triple), außen (großes Single statt Triple), Doppel (noch weiter außen als das große Single),
  * linker Nachbar, rechter Nachbar oder sonstiger Fehlwurf — eine Kategorie mehr als bei C4, weil
  * zwischen Triple und Bande beim Triple zwei Flächen liegen (großes Single, dann Doppel), bei
  * einem Doppel dagegen nur die Bande.
- *
- * Die letzte Aufnahme kann kürzer sein, da 100 nicht glatt durch drei Darts aufgeht (wie bei C4).
  */
 class TriplePracticeGame : TrainingGame<TriplePracticeState> {
     override val id: String = "D3"
@@ -79,7 +77,9 @@ class TriplePracticeGame : TrainingGame<TriplePracticeState> {
     companion object {
         const val UNIT_HITS = "hits"
         const val DEFAULT_TARGET = 20
-        const val DEFAULT_DARTS = 100
+
+        /** Durch 3 teilbar: 33 volle Aufnahmen statt einer unvollständigen letzten. */
+        const val DEFAULT_DARTS = 99
         private const val DARTS_PER_VISIT = 3
 
         private val CATEGORIES = listOf(

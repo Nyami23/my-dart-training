@@ -34,6 +34,7 @@ import androidx.compose.runtime.DisposableEffect
 import app.mydart.training.R
 import app.mydart.training.logic.DartBoard
 import app.mydart.training.logic.RejectReason
+import app.mydart.training.logic.game.GameExtras
 import app.mydart.training.logic.game.HitCategory
 import app.mydart.training.logic.game.InputKind
 import app.mydart.training.ui.AppCard
@@ -50,6 +51,9 @@ import app.mydart.training.ui.theme.TextSecondary
 
 /** Höhe der Hinweiszeile, damit die Tasten beim Wechsel des Hinweises nicht springen. */
 private val HintHeight = 24.dp
+
+/** Die drei Around-the-Clock-Varianten, die den Zielwechsel-Modus anbieten (docs/TRAINING_GAMES.md). */
+private val AROUND_THE_CLOCK_IDS = setOf("B1", "C2", "D1")
 
 /**
  * Eine Trainingseinheit von der Übungsinfo bis zum Ergebnis.
@@ -120,7 +124,9 @@ fun GameSessionScreen(
 private fun InfoSection(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
     infoRes(state.entry.id)?.let { info ->
         AppCard {
-            Text(stringResource(info), style = MaterialTheme.typography.bodyMedium)
+            // Groesser als sonstiger Fliesstext: Das ist der erste Text, den man vor einer neuen
+            // Uebung liest, und soll ohne Heranzoomen gut lesbar sein.
+            Text(stringResource(info), style = MaterialTheme.typography.bodyLarge)
         }
     }
     AppCard {
@@ -137,6 +143,22 @@ private fun InfoSection(state: TrainingSessionUiState, viewModel: TrainingSessio
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
             )
+        }
+        // Nur bei B1, C2 und D1: Ziel je Aufnahme fest, oder sofort nach Treffer weiterschalten.
+        if (state.entry.id in AROUND_THE_CLOCK_IDS) {
+            Text(stringResource(R.string.game_advance_mode_title), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(
+                    selected = state.settings.extra(GameExtras.ADVANCE_MODE_KEY) != GameExtras.ADVANCE_PER_HIT,
+                    label = stringResource(R.string.game_advance_mode_per_visit),
+                    onClick = { viewModel.setAdvanceMode(GameExtras.ADVANCE_PER_VISIT) },
+                )
+                ChoiceChip(
+                    selected = state.settings.extra(GameExtras.ADVANCE_MODE_KEY) == GameExtras.ADVANCE_PER_HIT,
+                    label = stringResource(R.string.game_advance_mode_per_hit),
+                    onClick = { viewModel.setAdvanceMode(GameExtras.ADVANCE_PER_HIT) },
+                )
+            }
         }
         state.record?.let {
             Text(

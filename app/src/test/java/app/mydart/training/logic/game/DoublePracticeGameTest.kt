@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** C4 100 Darts at Double: alle sechs Einordnungen, voreingestellt D20 (docs/TRAINING_GAMES.md, C4). */
+/** C4 99 Darts at Double: alle sechs Einordnungen, voreingestellt D20 (docs/TRAINING_GAMES.md, C4). */
 class DoublePracticeGameTest {
 
     private val game = DoublePracticeGame()
@@ -13,10 +13,10 @@ class DoublePracticeGameTest {
     private fun start(settings: GameSettings = GameSettings()) = game.start(settings, Random(0))
 
     @Test
-    fun `defaults to double 20 and 100 darts`() {
+    fun `defaults to double 20 and 99 darts`() {
         val state = start()
         assertEquals("20", game.targets(state).single())
-        assertEquals(100, state.plannedDarts)
+        assertEquals(99, state.plannedDarts)
     }
 
     @Test
@@ -44,8 +44,17 @@ class DoublePracticeGameTest {
     }
 
     @Test
-    fun `the last visit is shorter because 100 does not divide by three`() {
+    fun `all 99 default darts fit evenly into 33 visits`() {
         var state = start()
+        repeat(33) { state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.Hit })).state }
+        assertEquals(0, game.dartsInNextVisit(state))
+        assertTrue(game.isFinished(state))
+        assertEquals(99, game.resultValue(state))
+    }
+
+    @Test
+    fun `a custom darts count that does not divide by three ends with a shorter visit`() {
+        var state = start(GameSettings(plannedDarts = 100))
         repeat(33) { state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.Hit })).state }
         assertEquals(1, game.dartsInNextVisit(state))
         state = game.apply(state, VisitInput.Categories(listOf(HitCategory.Hit))).state

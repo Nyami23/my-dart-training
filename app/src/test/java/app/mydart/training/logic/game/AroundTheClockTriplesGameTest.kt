@@ -55,4 +55,14 @@ class AroundTheClockTriplesGameTest {
         assertTrue(game.isFinished(state))
         assertEquals(60, game.resultValue(state))
     }
+
+    // --- Modus "Fortlaufend" ----------------------------------------------------------------
+
+    @Test
+    fun `continuous mode advances the target within the same visit`() {
+        var state = game.start(GameSettings(extras = "advance=hit"), Random(0))
+        state = game.apply(state, VisitInput.Categories(listOf(HitCategory.Hit, HitCategory.Hit, HitCategory.OtherMiss))).state
+        assertEquals("T3", game.targets(state).single())
+        assertEquals(1, state.missesOnCurrent)
+    }
 }

@@ -23,6 +23,7 @@ class GameRunner<S : Any> private constructor(
     val inputKind: InputKind get() = game.inputKind
     val resultUnit: String get() = game.resultUnit
     val targets: List<String> get() = game.targets(state)
+    fun liveTargets(draftSoFar: List<HitCategory?>): List<String> = game.liveTargets(state, draftSoFar)
     val categoryOptions: List<HitCategory> get() = game.categoryOptions(state)
     val dartsInNextVisit: Int get() = game.dartsInNextVisit(state)
     val progress: GameProgress get() = game.progress(state)

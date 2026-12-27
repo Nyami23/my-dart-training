@@ -3,7 +3,7 @@ package app.mydart.training.logic.game
 import kotlin.random.Random
 
 /**
- * Stand einer Übung "100 Darts auf eine Zahl".
+ * Stand einer Übung "99 Darts auf eine Zahl".
  *
  * Die Einordnungen stehen in Wurfreihenfolge, damit später Serien und der Verlauf ausgewertet
  * werden können, ohne sie zu rekonstruieren (docs/TRAINING_GAMES.md, Abschnitt "Erfassung").
@@ -20,11 +20,12 @@ data class TargetPracticeState(
 }
 
 /**
- * A2, A3 und A4: 100 Darts auf eine feste Zahl, zuletzt ein einzelner Dart.
+ * A2: 99 Darts auf eine frei wählbare Zahl (docs/TRAINING_GAMES.md, A2; ersetzt die früheren
+ * eigenen Einträge A3 und A4, siehe docs/architecture.md, "0.4.3 · Issue #9").
  *
- * Gewertet wird binär je Dart, deshalb entsteht hier kein realer Score (docs/TRAINING_GAMES.md,
- * A4). Erfasst wird Treffer, linker Nachbar, rechter Nachbar oder sonstiger Fehlwurf; bei Ziel 20
- * sind das 5 und 1, bei anderen Zahlen die Nachbarn aus der Boardreihenfolge.
+ * Gewertet wird binär je Dart, deshalb entsteht hier kein realer Score. Erfasst wird Treffer,
+ * linker Nachbar, rechter Nachbar oder sonstiger Fehlwurf; bei Ziel 20 sind das 5 und 1, bei
+ * anderen Zahlen die Nachbarn aus der Boardreihenfolge.
  */
 class TargetPracticeGame(
     override val id: String,
@@ -44,7 +45,7 @@ class TargetPracticeGame(
 
     override fun categoryOptions(state: TargetPracticeState): List<HitCategory> = CATEGORIES
 
-    /** Die letzte Aufnahme kann kürzer sein: 100 Darts gehen nicht glatt durch drei auf. */
+    /** Kürzer, falls eine abweichende Dartzahl nicht glatt durch drei aufgeht. */
     override fun dartsInNextVisit(state: TargetPracticeState): Int =
         (state.plannedDarts - state.dartsThrown).coerceIn(0, DARTS_PER_VISIT)
 
@@ -88,7 +89,9 @@ class TargetPracticeGame(
 
     companion object {
         const val UNIT_HITS = "hits"
-        const val DEFAULT_DARTS = 100
+
+        /** Durch 3 teilbar: 33 volle Aufnahmen statt einer unvollständigen letzten. */
+        const val DEFAULT_DARTS = 99
         private const val DARTS_PER_VISIT = 3
 
         private val CATEGORIES = listOf(

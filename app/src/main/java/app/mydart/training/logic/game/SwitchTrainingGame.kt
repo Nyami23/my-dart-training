@@ -96,7 +96,9 @@ class SwitchTrainingGame : TrainingGame<SwitchTrainingState> {
 
     companion object {
         const val UNIT_POINTS = "points"
-        const val DEFAULT_PLANNED_DARTS = 100
+
+        /** Durch 3 teilbar: 33 volle Aufnahmen statt einer unvollständigen letzten. */
+        const val DEFAULT_PLANNED_DARTS = 99
         const val DARTS_PER_VISIT = 3
         val TARGET_SEGMENTS: List<Int> = (1..20).toList()
         private const val SWITCH_PERCENT = 33

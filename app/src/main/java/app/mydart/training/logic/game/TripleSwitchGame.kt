@@ -32,8 +32,8 @@ data class TripleSwitchState(
  * Die Zielfolge einer Aufnahme kommt rein aus `(seed, visitIndex)`, nicht aus einem mitgeführten
  * [Random]: So bleibt sie bei Rücknahme oder Fortsetzen exakt gleich (docs/TRAINING_GAMES.md, D5).
  *
- * Vorschlag: Die Spezifikation nennt keine Dartzahl für diese Übung; 100 Darts passt zum Muster
- * von A10 (derselben Zielmechanik).
+ * Vorschlag: Die Spezifikation nennt keine Dartzahl für diese Übung; 99 Darts passt zum Muster
+ * von A10 (derselben Zielmechanik) und ist durch 3 teilbar.
  */
 class TripleSwitchGame : TrainingGame<TripleSwitchState> {
     override val id: String = "D5"
@@ -100,7 +100,7 @@ class TripleSwitchGame : TrainingGame<TripleSwitchState> {
 
     companion object {
         const val UNIT_POINTS = "points"
-        const val DEFAULT_PLANNED_DARTS = 100
+        const val DEFAULT_PLANNED_DARTS = 99
         const val DARTS_PER_VISIT = 3
     }
 }

@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** E1 100 Darts at Bull: Miss/25/50 je Dart, Ergebnis sind echte Bullpunkte (docs/TRAINING_GAMES.md, E1). */
+/** E1 99 Darts at Bull: Miss/25/50 je Dart, Ergebnis sind echte Bullpunkte (docs/TRAINING_GAMES.md, E1). */
 class BullPracticeGameTest {
 
     private val game = BullPracticeGame()
@@ -29,8 +29,18 @@ class BullPracticeGameTest {
     }
 
     @Test
-    fun `the last visit can be shorter than three darts`() {
+    fun `all 99 default darts fit evenly into 33 visits`() {
         var state = start()
+        repeat(33) {
+            state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.OtherMiss })).state
+        }
+        assertEquals(0, game.dartsInNextVisit(state))
+        assertTrue(game.isFinished(state))
+    }
+
+    @Test
+    fun `a custom darts count that does not divide by three ends with a shorter visit`() {
+        var state = game.start(GameSettings(plannedDarts = 100), Random(0))
         repeat(33) {
             state = game.apply(state, VisitInput.Categories(List(3) { HitCategory.OtherMiss })).state
         }
