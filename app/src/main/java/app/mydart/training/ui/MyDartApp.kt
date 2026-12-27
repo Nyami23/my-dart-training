@@ -1,5 +1,6 @@
 package app.mydart.training.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -87,6 +88,11 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
     var selected by rememberSaveable { mutableStateOf(AppSection.Start) }
     var showTestVisit by rememberSaveable { mutableStateOf(false) }
 
+    // Hier und nicht im Trainingsbildschirm selbst gehalten: Der wird beim Öffnen einer Übung aus
+    // der Komposition entfernt und beim Zurückgehen neu aufgebaut, ein dort erzeugter Scroll-Status
+    // ginge also jedes Mal verloren. So bleibt die Position erhalten.
+    val trainingScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
+
     val catalogViewModel: TrainingCatalogViewModel = viewModel(factory = TrainingCatalogViewModel.Factory)
     val catalog by catalogViewModel.state.collectAsStateWithLifecycle()
     val sessionViewModel: TrainingSessionViewModel = viewModel(factory = TrainingSessionViewModel.Factory)
@@ -159,6 +165,7 @@ private fun MainContent(profile: Profile, viewModel: ProfileViewModel) {
                                 onEndRunning = catalogViewModel::endRunning,
                                 onToggleFavorite = catalogViewModel::toggleFavorite,
                                 onOpenTestVisit = { showTestVisit = true },
+                                scrollState = trainingScrollState,
                             )
                         }
                     }

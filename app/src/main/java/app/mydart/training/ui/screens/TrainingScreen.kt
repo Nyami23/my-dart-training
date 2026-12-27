@@ -1,5 +1,6 @@
 package app.mydart.training.ui.screens
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,11 +45,15 @@ fun TrainingScreen(
     onEndRunning: (Long) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenTestVisit: () -> Unit,
+    // Vom Rufer gehalten, damit die Position erhalten bleibt, wenn man eine Übung öffnet und ohne
+    // Start wieder zurückgeht: Dieser Bildschirm selbst wird dabei aus der Komposition entfernt
+    // und neu aufgebaut, ein hier selbst erzeugter Scroll-Status ginge also jedes Mal verloren.
+    scrollState: ScrollState = rememberScrollState(),
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

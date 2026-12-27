@@ -124,7 +124,9 @@ fun GameSessionScreen(
 private fun InfoSection(state: TrainingSessionUiState, viewModel: TrainingSessionViewModel) {
     infoRes(state.entry.id)?.let { info ->
         AppCard {
-            Text(stringResource(info), style = MaterialTheme.typography.bodyMedium)
+            // Groesser als sonstiger Fliesstext: Das ist der erste Text, den man vor einer neuen
+            // Uebung liest, und soll ohne Heranzoomen gut lesbar sein.
+            Text(stringResource(info), style = MaterialTheme.typography.bodyLarge)
         }
     }
     AppCard {
