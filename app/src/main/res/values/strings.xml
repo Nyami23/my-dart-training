@@ -116,6 +116,9 @@
     <string name="game_start">Start</string>
     <string name="game_target">Target number</string>
     <string name="game_darts">Darts</string>
+    <string name="game_advance_mode_title">Target change</string>
+    <string name="game_advance_mode_per_visit">Per visit</string>
+    <string name="game_advance_mode_per_hit">Continuous</string>
     <string name="game_info_target_practice">Throw at one number. Every hit in that segment scores one point, whatever the ring. After each visit you enter for every dart whether it hit, went into the left or right neighbour, or missed elsewhere.</string>
     <string name="game_info_highscore">A fixed number of visits, enter the total score of each one. The highest sum wins.</string>
     <string name="game_info_x01_countdown">Count down from the start rest to exactly zero. Enter the total score of each visit; after a checkout you confirm the darts actually thrown. Use the Bust button if a visit does not count.</string>

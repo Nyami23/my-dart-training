@@ -55,4 +55,27 @@ class AroundTheClockDoublesGameTest {
         assertTrue(game.isFinished(state))
         assertEquals(63, game.resultValue(state))
     }
+
+    // --- Modus "Fortlaufend" ----------------------------------------------------------------
+
+    private fun startContinuous() = game.start(GameSettings(extras = "advance=hit"), Random(0))
+
+    @Test
+    fun `continuous mode advances the target within the same visit`() {
+        var state = startContinuous()
+        state = game.apply(state, VisitInput.Categories(listOf(HitCategory.Hit, HitCategory.Hit, HitCategory.OtherMiss))).state
+        assertEquals("D18", game.targets(state).single())
+        assertEquals(1, state.missesOnCurrent)
+    }
+
+    @Test
+    fun `continuous mode caps misses per target, not per visit`() {
+        // 14 Fehlwuerfe auf D20 schon verbucht, einer fehlt zum Deckel.
+        val state = AroundTheClockDoublesState(missesOnCurrent = 14, advanceMode = AroundTheClockAdvance.PerHit)
+        val step = game.apply(state, VisitInput.Categories(listOf(HitCategory.OtherMiss, HitCategory.Hit, HitCategory.OtherMiss)))
+        // Dart 1 loest den Deckel aus (15. Fehlwurf) und schaltet auf D19 weiter, das Dart 2 trifft.
+        assertEquals("D18", game.targets(step.state).single())
+        assertEquals(1, step.state.missesOnCurrent)
+        assertEquals(listOf("D20", "D19", "D18"), step.visit.darts.map { "D${it.targetSegment}" })
+    }
 }

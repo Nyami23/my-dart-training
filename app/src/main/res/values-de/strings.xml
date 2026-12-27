@@ -115,6 +115,9 @@
     <string name="game_start">Starten</string>
     <string name="game_target">Zielzahl</string>
     <string name="game_darts">Darts</string>
+    <string name="game_advance_mode_title">Zielwechsel</string>
+    <string name="game_advance_mode_per_visit">Je Aufnahme</string>
+    <string name="game_advance_mode_per_hit">Fortlaufend</string>
     <string name="game_info_target_practice">Wirf auf eine Zahl. Jeder Treffer im Segment zählt einen Punkt, egal in welchem Ring. Nach jeder Aufnahme gibst du für jeden Dart ein, ob er getroffen hat, im linken oder rechten Nachbarn lag oder sonst daneben ging.</string>
     <string name="game_info_highscore">Eine feste Zahl Aufnahmen, du gibst jeweils den Gesamtscore ein. Die höchste Summe gewinnt.</string>
     <string name="game_info_x01_countdown">Zähl vom Startrest exakt auf null herunter. Gib je Aufnahme den Gesamtscore ein; nach einem Checkout bestätigst du die tatsächlich geworfene Dartzahl. Bei einer ungültigen Aufnahme nutzt du die Bust-Taste.</string>

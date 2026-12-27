@@ -13,7 +13,7 @@ package app.mydart.training.logic.game
 data class GameSettings(
     /** Zielzahl, etwa 20 bei A2. Null, wenn die Übung kein einzelnes Ziel hat. */
     val target: Int? = null,
-    /** Geplante Zahl Darts, etwa 100 bei A2. Null bei Übungen ohne feste Länge. */
+    /** Geplante Zahl Darts, etwa 99 bei A2. Null bei Übungen ohne feste Länge. */
     val plannedDarts: Int? = null,
     /** Geplante Zahl Aufnahmen, etwa 33 bei A5. */
     val plannedVisits: Int? = null,
@@ -29,6 +29,8 @@ data class GameSettings(
     fun extra(key: String): String? = GameExtras.get(extras, key)
 
     fun withExtra(key: String, value: String): GameSettings = copy(extras = GameExtras.put(extras, key, value))
+
+    fun withoutExtra(key: String): GameSettings = copy(extras = GameExtras.remove(extras, key))
 }
 
 /**
@@ -41,6 +43,15 @@ object GameExtras {
     /** Schlüssel des Zufalls-Startwerts, gesetzt beim Start einer Einheit (docs/architecture.md). */
     const val SEED_KEY = "seed"
 
+    /** Schlüssel des Umschalt-Modus bei B1, C2 und D1 (Around the Clock), Werte siehe unten. */
+    const val ADVANCE_MODE_KEY = "advance"
+
+    /** Heutiges Verhalten: Ziel wechselt erst mit der nächsten Aufnahme (docs/TRAINING_GAMES.md). */
+    const val ADVANCE_PER_VISIT = "visit"
+
+    /** Ziel wechselt sofort nach einem Treffer, auch innerhalb derselben Aufnahme. */
+    const val ADVANCE_PER_HIT = "hit"
+
     fun get(extras: String, key: String): String? = extras.split(';')
         .firstOrNull { it.startsWith("$key=") }
         ?.substringAfter('=')
@@ -50,6 +61,9 @@ object GameExtras {
         val others = extras.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") }
         return (others + "$key=$value").joinToString(";")
     }
+
+    fun remove(extras: String, key: String): String =
+        extras.split(';').filter { it.isNotEmpty() && !it.startsWith("$key=") }.joinToString(";")
 }
 
 /** Uhr für Spieldauer und Zeitspiele. Als Schnittstelle, damit Tests feste Zeiten vorgeben können. */

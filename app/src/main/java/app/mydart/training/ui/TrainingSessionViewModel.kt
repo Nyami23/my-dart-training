@@ -166,14 +166,19 @@ class TrainingSessionViewModel(
         runner = null
         sessionId = null
         segmentStart = null
-        // Der Zufalls-Startwert gehört zur alten Einheit und wird beim Start neu gesetzt.
-        _state.value = TrainingSessionUiState(entry = entry, settings = settings.copy(extras = ""))
+        // Der Zufalls-Startwert gehört zur alten Einheit und wird beim Start neu gesetzt. Andere
+        // Einstellungen in extras, etwa der Zielwechsel-Modus bei B1/C2/D1, bleiben erhalten.
+        _state.value = TrainingSessionUiState(entry = entry, settings = settings.withoutExtra(GameExtras.SEED_KEY))
         loadRecord(entry)
     }
 
     fun setTarget(target: Int) = change { it.copy(settings = it.settings.copy(target = target)) }
 
     fun setPlannedDarts(darts: Int) = change { it.copy(settings = it.settings.copy(plannedDarts = darts)) }
+
+    /** Modus für B1, C2 und D1: Ziel je Aufnahme fest oder sofort nach Treffer weiterschalten. */
+    fun setAdvanceMode(mode: String) =
+        change { it.copy(settings = it.settings.withExtra(GameExtras.ADVANCE_MODE_KEY, mode)) }
 
     /** Legt die Einheit an und wechselt ins Spielen. */
     fun startSession() {
@@ -233,15 +238,23 @@ class TrainingSessionViewModel(
 
     // --- Eingabe --------------------------------------------------------------------------------
 
-    /** Trägt eine Einordnung ein: in den gewählten Platz, sonst in den nächsten freien. */
+    /**
+     * Trägt eine Einordnung ein: in den gewählten Platz, sonst in den nächsten freien.
+     *
+     * Das Ziel wird direkt danach neu abgefragt: Bei den meisten Übungen bleibt es für die ganze
+     * Aufnahme gleich, aber B1/C2/D1 im Modus "Fortlaufend" können es schon nach diesem Dart
+     * weiterschalten (docs/architecture.md).
+     */
     fun pressCategory(category: HitCategory) {
         cancelBooking()
+        val active = runner
         change { current ->
             if (current.phase != SessionPhase.Playing) return@change current
             val slot = current.selectedSlot ?: current.draft.indexOfFirst { it == null }
             if (slot !in current.draft.indices) return@change current
             val draft = current.draft.toMutableList().also { it[slot] = category }
-            current.copy(draft = draft, selectedSlot = null)
+            val targets = active?.liveTargets(draft) ?: current.targets
+            current.copy(draft = draft, selectedSlot = null, targets = targets)
         }
         scheduleBookingIfComplete()
     }
@@ -383,7 +396,10 @@ class TrainingSessionViewModel(
         cancelBooking()
         val current = _state.value ?: return
         if (current.draft.any { it != null }) {
-            change { it.copy(draft = it.draft.map { _ -> null }, selectedSlot = null) }
+            // Zurueck auf das Ziel vor dieser Aufnahme: Bei B1/C2/D1 im Modus "Fortlaufend" kann
+            // ein schon getippter Dart das angezeigte Ziel weitergeschaltet haben.
+            val targets = runner?.targets ?: current.targets
+            change { it.copy(draft = it.draft.map { _ -> null }, selectedSlot = null, targets = targets) }
             return
         }
         if (current.fieldDraft.any { it != null }) {

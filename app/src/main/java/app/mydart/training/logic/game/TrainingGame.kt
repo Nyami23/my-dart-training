@@ -135,6 +135,14 @@ interface TrainingGame<S : Any> {
     fun targets(state: S): List<String>
 
     /**
+     * Ziel für den nächsten noch offenen Dart der laufenden Aufnahme, wenn sich das Ziel schon
+     * während der Aufnahme ändern kann (B1, C2, D1 im Modus "Fortlaufend" – docs/TRAINING_GAMES.md).
+     * [draftSoFar] sind die schon eingegebenen Einordnungen dieser Aufnahme in Eingabereihenfolge,
+     * noch offene Darts als null. Andere Übungen behalten für die ganze Aufnahme einfach [targets].
+     */
+    fun liveTargets(state: S, draftSoFar: List<HitCategory?>): List<String> = targets(state)
+
+    /**
      * Die Einordnungen, die der Spieler bei [InputKind.CategoryPerDart] wählen kann, in der
      * Reihenfolge der Tasten. Für andere Eingabearten leer.
      */

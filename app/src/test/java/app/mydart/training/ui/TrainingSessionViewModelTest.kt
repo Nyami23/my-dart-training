@@ -155,6 +155,24 @@ class TrainingSessionViewModelTest {
         assertEquals(0, state.progress.dartsThrown)
     }
 
+    /**
+     * B1 im Modus "Fortlaufend" (docs/architecture.md): Das Ziel wechselt schon beim Eintippen,
+     * bevor die Aufnahme gebucht wird, und eine Rücknahme der offenen Aufnahme stellt es zurück.
+     */
+    @Test
+    fun `continuous around the clock updates the live target while entering a visit`() = runTest {
+        viewModel.open("B1")
+        viewModel.setAdvanceMode(GameExtras.ADVANCE_PER_HIT)
+        viewModel.startSession()
+        assertEquals("1", state.targets.single())
+
+        viewModel.pressCategory(HitCategory.Hit)
+        assertEquals("2", state.targets.single())
+
+        viewModel.undo()
+        assertEquals("1", state.targets.single())
+    }
+
     @Test
     fun `undo takes back the last booked visit and its darts`() = runTest {
         openShortGame()

@@ -8,6 +8,7 @@ data class AroundTheClockDoublesState(
     val index: Int = 0,
     val missesOnCurrent: Int = 0,
     val dartsThrown: Int = 0,
+    val advanceMode: AroundTheClockAdvance = AroundTheClockAdvance.PerVisit,
 ) {
     val finished: Boolean get() = index >= AroundTheClockDoublesGame.SEQUENCE.size
     val currentTarget: Int get() =
@@ -16,9 +17,9 @@ data class AroundTheClockDoublesState(
 
 /**
  * C2 Around the Clock Doubles: D20 abwärts bis D1, zuletzt Bull (docs/TRAINING_GAMES.md, C2).
- * Eine Aufnahme sind immer drei Darts auf dasselbe Ziel; erst nach mindestens einem Treffer
- * wechselt die nächste Aufnahme zum nächsten Ziel, sonst wiederholt sich dasselbe Ziel – wie bei
- * B1 (Around the Clock).
+ * Eine Aufnahme sind immer drei Darts; ob das Ziel dabei fest bleibt oder nach jedem Treffer
+ * sofort weiterwandert, bestimmt [AroundTheClockDoublesState.advanceMode] – wie bei B1 (Around the
+ * Clock), Vorschlag: eine zweite, frei wählbare Spielart dazu.
  *
  * Nach 15 erfolglosen Darts auf demselben Ziel wird es ohne Treffer als verfehlt markiert und die
  * Übung geht trotzdem weiter, sonst könnte ein einzelnes Doppel die ganze Einheit blockieren
@@ -30,9 +31,30 @@ class AroundTheClockDoublesGame : TrainingGame<AroundTheClockDoublesState> {
     override val resultUnit: String = UNIT_DARTS
     override val lowerIsBetter: Boolean = true
 
-    override fun start(settings: GameSettings, random: Random) = AroundTheClockDoublesState()
+    override fun start(settings: GameSettings, random: Random) =
+        AroundTheClockDoublesState(advanceMode = advanceModeFrom(settings))
 
     override fun targets(state: AroundTheClockDoublesState): List<String> = listOf(label(state.currentTarget))
+
+    override fun liveTargets(state: AroundTheClockDoublesState, draftSoFar: List<HitCategory?>): List<String> {
+        if (state.advanceMode != AroundTheClockAdvance.PerHit) return targets(state)
+        var index = state.index
+        var misses = state.missesOnCurrent
+        for (category in draftSoFar) {
+            if (category == null || index >= SEQUENCE.size) continue
+            if (category == HitCategory.Hit) {
+                index++
+                misses = 0
+            } else {
+                misses++
+                if (misses >= MAX_MISSES) {
+                    index++
+                    misses = 0
+                }
+            }
+        }
+        return listOf(label(SEQUENCE[index.coerceAtMost(SEQUENCE.lastIndex)]))
+    }
 
     override fun categoryOptions(state: AroundTheClockDoublesState): List<HitCategory> = CATEGORIES
 
@@ -50,7 +72,18 @@ class AroundTheClockDoublesGame : TrainingGame<AroundTheClockDoublesState> {
         }
         require(input.values.all { it in CATEGORIES }) { "Einordnung passt nicht zu dieser Übung" }
 
-        val hits = input.values.count { it == HitCategory.Hit }
+        return if (state.advanceMode == AroundTheClockAdvance.PerHit) {
+            applyPerHit(state, input.values)
+        } else {
+            applyPerVisit(state, input.values)
+        }
+    }
+
+    private fun applyPerVisit(
+        state: AroundTheClockDoublesState,
+        values: List<HitCategory>,
+    ): GameStep<AroundTheClockDoublesState> {
+        val hits = values.count { it == HitCategory.Hit }
         val missesInVisit = DARTS_PER_VISIT - hits
         val totalMisses = state.missesOnCurrent + missesInVisit
         val advance = hits > 0 || totalMisses >= MAX_MISSES
@@ -65,9 +98,47 @@ class AroundTheClockDoublesGame : TrainingGame<AroundTheClockDoublesState> {
             dartsThrown = DARTS_PER_VISIT,
             dartsCounted = DARTS_PER_VISIT,
             targets = target.toString(),
-            darts = input.values.mapIndexed { index, category ->
+            darts = values.mapIndexed { index, category ->
                 RecordedDart(position = index, category = category, targetSegment = target, targetMultiplier = 2)
             },
+        )
+        return GameStep(next, visit)
+    }
+
+    /**
+     * Jeder Treffer schaltet das Ziel sofort weiter, auch innerhalb dieser Aufnahme; der
+     * 15-Fehlwurf-Deckel gilt dabei je Ziel, nicht je Aufnahme. Ist die Folge schon durchlaufen,
+     * zählen überzählige Darts der Aufnahme nur noch mit, ohne Wirkung.
+     */
+    private fun applyPerHit(
+        state: AroundTheClockDoublesState,
+        values: List<HitCategory>,
+    ): GameStep<AroundTheClockDoublesState> {
+        var index = state.index
+        var misses = state.missesOnCurrent
+        val darts = values.mapIndexed { position, category ->
+            val target = SEQUENCE[index.coerceAtMost(SEQUENCE.lastIndex)]
+            if (index < SEQUENCE.size) {
+                if (category == HitCategory.Hit) {
+                    index++
+                    misses = 0
+                } else {
+                    misses++
+                    if (misses >= MAX_MISSES) {
+                        index++
+                        misses = 0
+                    }
+                }
+            }
+            RecordedDart(position = position, category = category, targetSegment = target, targetMultiplier = 2)
+        }
+        val next = state.copy(index = index, missesOnCurrent = misses, dartsThrown = state.dartsThrown + DARTS_PER_VISIT)
+        val visit = RecordedVisit(
+            value = values.count { it == HitCategory.Hit },
+            dartsThrown = DARTS_PER_VISIT,
+            dartsCounted = DARTS_PER_VISIT,
+            targets = darts.map { it.targetSegment!! }.distinct().joinToString(",") { label(it) },
+            darts = darts,
         )
         return GameStep(next, visit)
     }
